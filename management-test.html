@@ -1,0 +1,2885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="manifest" href="/manifest-mgmt.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lila Mgmt">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="theme-color" content="#3D3D3D">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lila Management Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #E07830;
+    --orange-light: #f5a05a;
+    --orange-dim: rgba(224,120,48,0.12);
+    --charcoal: #3D3D3D;
+    --charcoal-light: #5a5a5a;
+    --bg: #f7f5f2;
+    --card: #ffffff;
+    --border: #e8e3dc;
+    --text: #2a2a2a;
+    --muted: #9a9a9a;
+    --success: #2d9e6b;
+    --danger: #d94f4f;
+    --pending: #c87d1e;
+    --radius: 14px;
+    --shadow: 0 2px 16px rgba(0,0,0,0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--charcoal);
+    padding: 18px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    color: var(--orange);
+  }
+
+  .mgmt-badge {
+    background: var(--orange);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.3px;
+  }
+
+  /* ── Stats bar ── */
+  .stats-bar {
+    background: var(--charcoal);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding: 12px 20px;
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 60px;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .stat-num.orange { color: var(--orange); }
+  .stat-num.green { color: #4ecf9a; }
+  .stat-num.red { color: #f07070; }
+
+  .stat-label {
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 3px;
+  }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex;
+    padding: 14px 16px 0;
+    gap: 6px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .tab {
+    padding: 8px 16px;
+    border-radius: 8px 8px 0 0;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    border-bottom: none;
+    color: var(--muted);
+    background: transparent;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--card);
+    color: var(--orange);
+    border-color: var(--border);
+  }
+
+  /* ── Main ── */
+  main {
+    padding: 0 16px 100px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .tab-content { display: none; padding-top: 16px; }
+  .tab-content.active { display: block; }
+
+  /* ── Quote cards ── */
+  .quote-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+
+  .quote-card.new-card {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 2px var(--orange-dim), var(--shadow);
+    animation: fadeIn 0.4s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .quote-card-header {
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .quote-customer {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--charcoal);
+  }
+
+  .quote-sp {
+    font-size: 12px;
+    color: var(--orange);
+    font-weight: 500;
+    margin-top: 2px;
+  }
+
+  .quote-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .status-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-left: 10px;
+  }
+
+  .status-pending { background: rgba(200,125,30,0.12); color: var(--pending); }
+  .status-quoted { background: rgba(45,158,107,0.12); color: var(--success); }
+  .status-denied { background: rgba(217,79,79,0.12); color: var(--danger); }
+
+  .chevron {
+    font-size: 11px;
+    color: var(--muted);
+    transition: transform 0.2s;
+    margin-left: 6px;
+  }
+  .chevron.open { transform: rotate(180deg); }
+
+  .quote-body {
+    display: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .quote-body.open { display: block; }
+
+  /* ── Grade response rows ── */
+  .grade-response-row {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .grade-response-row:last-of-type { border-bottom: none; }
+
+  .grade-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--charcoal);
+    margin-bottom: 8px;
+  }
+
+  .grade-details-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-bottom: 10px;
+  }
+
+  .detail-chip {
+    font-size: 12px;
+    color: var(--charcoal-light);
+  }
+
+  .detail-chip span {
+    color: var(--muted);
+    font-size: 11px;
+    display: block;
+  }
+
+  .price-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .price-field input {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+    background: var(--bg);
+  }
+
+  .price-field input:focus { border-color: var(--orange); background: #fff; }
+
+  .price-field label {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* ── Action panel ── */
+  .action-panel {
+    padding: 14px 16px;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+  }
+
+  .remarks-field {
+    margin-bottom: 10px;
+  }
+
+  .remarks-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 5px;
+  }
+
+  .remarks-field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    resize: none;
+    outline: none;
+    background: var(--card);
+    transition: border-color 0.2s;
+  }
+
+  .remarks-field textarea:focus { border-color: var(--orange); }
+
+  .action-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .btn-quote {
+    padding: 12px;
+    background: var(--success);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn-quote:hover { background: #268a5e; }
+  .btn-quote:active { transform: scale(0.97); }
+
+  .btn-deny {
+    padding: 12px;
+    background: transparent;
+    color: var(--danger);
+    border: 1.5px solid var(--danger);
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn-deny:hover { background: rgba(217,79,79,0.08); }
+  .btn-deny:active { transform: scale(0.97); }
+
+  .btn-quote:disabled, .btn-deny:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* ── Responded state ── */
+  .response-summary {
+    padding: 14px 16px;
+    font-size: 13px;
+  }
+
+  .response-summary.quoted { color: var(--success); }
+  .response-summary.denied { color: var(--danger); }
+
+  .response-summary strong { display: block; font-size: 15px; margin-bottom: 4px; }
+
+  /* ── SP remarks banner ── */
+  .sp-remarks {
+    padding: 10px 16px;
+    background: rgba(224,120,48,0.06);
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--charcoal-light);
+    font-style: italic;
+  }
+
+  /* ── Empty ── */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+
+  /* ── Loading ── */
+  .loading-bar {
+    height: 3px;
+    background: linear-gradient(90deg, var(--orange), var(--orange-light), var(--orange));
+    background-size: 200% 100%;
+    animation: shimmer 1.2s infinite;
+    border-radius: 2px;
+    margin: 16px 0;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--charcoal);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: transform 0.3s ease;
+    z-index: 999;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { background: var(--success); }
+  .toast.error { background: var(--danger); }
+
+  /* ── Notification bell ── */
+  .notif-btn {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #fff;
+    font-size: 18px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .notif-dot {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 8px;
+    height: 8px;
+    background: var(--orange);
+    border-radius: 50%;
+    display: none;
+  }
+
+  .pending-count-badge {
+    background: var(--orange);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 10px;
+    margin-left: 6px;
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .filter-chip {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .filter-chip.active {
+    background: var(--orange-dim);
+    border-color: var(--orange);
+    color: var(--orange);
+  }
+
+  .date-separator {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0 10px;
+  }
+
+  .date-separator-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    white-space: nowrap;
+  }
+
+  .date-separator-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── Install banner ── */
+  .install-banner {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--charcoal);
+    border-top: 2px solid var(--orange);
+    padding: 14px 20px;
+    z-index: 200;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    animation: slideUp 0.3s ease;
+  }
+
+  .install-banner.show { display: flex; }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .install-banner-text {
+    color: #fff;
+    font-size: 13px;
+    flex: 1;
+  }
+
+  .install-banner-text strong {
+    display: block;
+    font-size: 14px;
+    color: var(--orange);
+    margin-bottom: 2px;
+  }
+
+  .btn-install {
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-install-dismiss {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+
+
+  /* ── Counter bid styles ── */
+  .counter-banner {
+    background: rgba(224,120,48,0.08);
+    border: 1.5px solid var(--orange);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin: 12px 16px;
+  }
+
+  .counter-banner-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--orange);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+  }
+
+  .counter-price-display {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--orange);
+    margin-bottom: 4px;
+  }
+
+  .counter-reason {
+    font-size: 13px;
+    color: var(--charcoal-light);
+    font-style: italic;
+  }
+
+  .status-counter_pending { background: rgba(224,120,48,0.12); color: var(--orange); }
+  .status-final { background: rgba(45,158,107,0.12); color: var(--success); }
+  .status-final_denied { background: rgba(217,79,79,0.12); color: var(--danger); }
+
+  /* ── Ratebook styles ── */
+  .rb-subnav {
+    display: flex;
+    gap: 8px;
+    padding: 14px 0 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+
+  .rb-subnav-btn {
+    padding: 7px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .rb-subnav-btn.active {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: #fff;
+  }
+
+  .rb-info-bar {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .rb-search-wrap, .rb-grade-search-wrap {
+    margin-bottom: 14px;
+  }
+
+  .rb-search-wrap input, .rb-grade-search-wrap input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .rb-search-wrap input:focus, .rb-grade-search-wrap input:focus {
+    border-color: var(--orange);
+    background: #fff;
+  }
+
+  /* Rate row */
+  .rb-rate-row {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .rb-rate-row.modified {
+    border-color: var(--orange);
+    background: rgba(224,120,48,0.04);
+  }
+
+  .rb-rate-left { flex: 1; min-width: 0; }
+
+  .rb-rate-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rb-rate-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .rb-rate-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .rb-active-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .rb-toggle-switch {
+    width: 36px;
+    height: 20px;
+    border-radius: 10px;
+    background: var(--border);
+    position: relative;
+    transition: background 0.2s;
+    flex-shrink: 0;
+    cursor: pointer;
+    border: none;
+    outline: none;
+  }
+
+  .rb-toggle-switch::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    top: 2px;
+    left: 2px;
+    transition: left 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+
+  .rb-toggle-switch.on {
+    background: var(--success);
+  }
+
+  .rb-toggle-switch.on::after {
+    left: 18px;
+  }
+
+  .rb-rate-inputs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .rb-rate-type-select {
+    padding: 6px 8px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    background: var(--bg);
+    outline: none;
+    cursor: pointer;
+    color: var(--text);
+  }
+
+  .rb-rate-input {
+    width: 80px;
+    padding: 7px 8px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    background: var(--bg);
+    outline: none;
+    text-align: right;
+    color: var(--text);
+    transition: border-color 0.15s;
+  }
+
+  .rb-rate-input:focus { border-color: var(--orange); background: #fff; }
+  .rb-rate-input:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .rb-rate-sep { font-size: 13px; color: var(--muted); }
+
+  /* Save bar */
+  .rb-save-bar {
+    position: sticky;
+    bottom: 20px;
+    background: var(--charcoal);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    margin-top: 14px;
+    z-index: 50;
+  }
+
+  .rb-save-btn {
+    padding: 10px 20px;
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+
+  .rb-save-btn:hover { background: #c96a22; }
+  .rb-save-btn:disabled { background: var(--muted); cursor: not-allowed; }
+
+  #rb-pending-changes { font-size: 12px; color: var(--orange-light); }
+
+  /* Grade card in manage panel */
+  .rb-grade-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+
+  .rb-grade-card-header {
+    padding: 12px 14px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    cursor: pointer;
+    gap: 10px;
+  }
+
+  .rb-grade-card-header:hover { background: #fafaf8; }
+
+  .rb-grade-card-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .rb-grade-card-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .rb-grade-edit-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    border-top: 1px solid transparent;
+    background: #fafaf8;
+  }
+
+  .rb-grade-edit-body.open {
+    max-height: 600px;
+    border-top-color: var(--border);
+  }
+
+  .rb-grade-edit-inner {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .rb-field { display: flex; flex-direction: column; gap: 5px; }
+
+  .rb-field label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+  }
+
+  .rb-field input, .rb-field textarea, .rb-field select {
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    background: var(--bg);
+    outline: none;
+    color: var(--text);
+    transition: border-color 0.15s;
+  }
+
+  .rb-field input:focus, .rb-field textarea:focus {
+    border-color: var(--orange);
+    background: #fff;
+  }
+
+  .rb-field textarea { resize: vertical; min-height: 60px; }
+
+  .rb-tds-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .rb-tds-current {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .rb-tds-link {
+    color: var(--orange);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .rb-tds-link:hover { text-decoration: underline; }
+
+  .rb-upload-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--charcoal-light);
+    transition: border-color 0.15s;
+    align-self: flex-start;
+  }
+
+  .rb-upload-btn:hover { border-color: var(--orange); color: var(--orange); }
+
+  .rb-grade-save-btn {
+    padding: 10px 16px;
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+    align-self: flex-start;
+  }
+
+  .rb-grade-save-btn:hover { background: #c96a22; }
+  .rb-grade-save-btn:disabled { background: var(--muted); cursor: not-allowed; }
+
+  .rb-uploading {
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .rb-group-header {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    padding: 12px 0 6px;
+  }
+
+  /* ── Boot splash ── */
+  .boot {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* ── Login screen ── */
+  .auth-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 20px;
+    background: var(--charcoal);
+  }
+
+  .auth-card {
+    width: 100%;
+    max-width: 360px;
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 28px 22px 22px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+  }
+
+  .auth-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--orange);
+  }
+
+  .auth-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 4px 0 22px;
+  }
+
+  .auth-card label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .auth-card input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px; /* stops iPhone Safari zooming on focus */
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    margin-bottom: 14px;
+  }
+
+  .auth-card input:focus { border-color: var(--orange); background: #fff; }
+
+  .auth-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  .auth-btn:disabled { background: var(--muted); cursor: not-allowed; }
+
+  .auth-link {
+    display: block;
+    margin: 14px auto 0;
+    background: none;
+    border: none;
+    color: var(--charcoal-light);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .auth-error, .auth-info {
+    display: none;
+    font-size: 13px;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+
+  .auth-error { color: var(--danger); background: rgba(217,79,79,0.08); }
+  .auth-info { color: var(--success); background: rgba(45,158,107,0.1); }
+
+  .account-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* ── Login activity tab ── */
+  .act-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .act-refresh {
+    padding: 6px 12px;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--charcoal-light);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .act-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .act-section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin: 18px 0 8px;
+  }
+
+  .act-account {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+
+  .act-account.flagged { border-color: var(--danger); background: rgba(217,79,79,0.03); }
+
+  .act-account-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .act-email {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--charcoal);
+    word-break: break-all;
+  }
+
+  .act-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .act-devices {
+    font-size: 12px;
+    color: var(--charcoal-light);
+    margin-top: 6px;
+    line-height: 1.6;
+  }
+
+  .act-flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+  }
+
+  .act-flag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(217,79,79,0.1);
+    color: var(--danger);
+  }
+
+  .act-flag.warn { background: rgba(200,125,30,0.12); color: var(--pending); }
+
+  .act-row {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+
+  .act-row.flagged { border-left: 3px solid var(--danger); }
+
+  .act-row-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .act-event {
+    font-weight: 600;
+    color: var(--charcoal);
+  }
+
+  .act-time {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .act-row-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+    word-break: break-all;
+  }
+
+</style>
+</head>
+<body>
+
+<!-- Shown for a moment while Firebase checks if this device is already signed in -->
+<div id="boot" class="boot">Loading...</div>
+
+<!-- Login screen -->
+<div id="auth-screen" class="auth-screen" style="display:none">
+  <div class="auth-card">
+    <div class="auth-logo">Lila Management</div>
+    <div class="auth-sub">Sign in with the management account</div>
+    <div id="authError" class="auth-error"></div>
+    <div id="authInfo" class="auth-info"></div>
+    <form id="loginForm" novalidate>
+      <label for="loginEmail">Email</label>
+      <input type="email" id="loginEmail" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <label for="loginPassword">Password</label>
+      <input type="password" id="loginPassword" autocomplete="current-password">
+      <button type="submit" class="auth-btn" id="loginBtn">Sign in</button>
+    </form>
+    <button type="button" class="auth-link" id="forgotBtn">Forgot password?</button>
+  </div>
+</div>
+
+<!-- The management portal itself, only shown once signed in -->
+<div id="app" style="display:none">
+
+<header>
+  <div class="logo">Lila Quotes · Management</div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <button class="notif-btn" id="notifBtn" onclick="requestNotifPermission()" title="Enable notifications">
+      🔔<span class="notif-dot" id="notifDot"></span>
+    </button>
+    <div class="mgmt-badge">Management</div>
+    <button class="account-btn" id="accountBtn" title="Account">?</button>
+  </div>
+</header>
+
+<!-- Stats -->
+<div class="stats-bar">
+  <div class="stat">
+    <div class="stat-num orange" id="statPending">—</div>
+    <div class="stat-label">Pending</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num green" id="statQuoted">—</div>
+    <div class="stat-label">Quoted</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num red" id="statDenied">—</div>
+    <div class="stat-label">Denied</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num" id="statTotal">—</div>
+    <div class="stat-label">Total</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num green" id="statConcluded">—</div>
+    <div class="stat-label">Concluded</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num red" id="statLost">—</div>
+    <div class="stat-label">Lost</div>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('pending')">
+    Pending <span class="pending-count-badge" id="pendingBadge">0</span>
+  </button>
+  <button class="tab" onclick="switchTab('all')">All Requests</button>
+  <button class="tab" onclick="switchTab('ratebook')">📊 Ratebook</button>
+  <button class="tab" onclick="switchTab('activity')">🔐 Activity</button>
+</div>
+
+<main>
+  <!-- Pending tab -->
+  <div class="tab-content active" id="tab-pending">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 16px 0;">
+      <div class="filter-bar" id="spFilterBar" style="padding:0;border:none;background:none;flex:1;overflow-x:auto;margin:0"></div>
+      <button onclick="sharePendingSummary()" style="flex-shrink:0;margin-left:12px;padding:6px 12px;background:var(--orange);color:#fff;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap">📋 Share</button>
+    </div>
+    <div id="pendingContainer"><div class="loading-bar"></div></div>
+  </div>
+
+  <!-- Ratebook tab -->
+  <div class="tab-content" id="tab-ratebook">
+
+    <!-- Sub-nav -->
+    <div class="rb-subnav">
+      <button class="rb-subnav-btn active" id="rbnav-active" onclick="rbSubTab('active')">Active Grades</button>
+      <button class="rb-subnav-btn" id="rbnav-rates" onclick="rbSubTab('rates')">All Grades</button>
+      <button class="rb-subnav-btn" id="rbnav-grades" onclick="rbSubTab('grades')">Manage Grades</button>
+    </div>
+
+    <!-- Active Grades panel -->
+    <div id="rb-active-panel">
+      <div class="rb-info-bar">
+        <span id="rb-active-count">—</span> active grades
+      </div>
+      <div id="rb-active-list"><div class="loading-bar"></div></div>
+      <div class="rb-save-bar" id="rb-active-save-bar" style="display:none">
+        <button class="rb-save-btn" onclick="rbSaveActiveRates()">Save Rate Changes</button>
+        <span id="rb-active-pending-changes">0 unsaved changes</span>
+      </div>
+    </div>
+
+    <!-- Update Rates panel -->
+    <div id="rb-rates-panel" style="display:none">
+      <div class="rb-info-bar">
+        <span id="rb-all-active-count">—</span> active grades · <span id="rb-total-count">—</span> total in catalogue
+      </div>
+
+      <!-- Search -->
+      <div class="rb-search-wrap">
+        <input type="text" id="rb-search" placeholder="Search grades to update rates..." oninput="rbFilterRates()" autocomplete="off">
+      </div>
+
+      <!-- Rate rows -->
+      <div id="rb-rate-list"><div class="loading-bar"></div></div>
+
+      <div class="rb-save-bar" id="rb-save-bar" style="display:none">
+        <button class="rb-save-btn" onclick="rbSaveRates()">Save Rate Changes</button>
+        <span id="rb-pending-changes">0 unsaved changes</span>
+      </div>
+    </div>
+
+    <!-- Manage Grades panel -->
+    <div id="rb-grades-panel" style="display:none">
+
+      <!-- Add New Grade -->
+      <div style="margin-bottom:14px">
+        <button onclick="rbToggleAddGrade()" id="rb-add-grade-btn" style="padding:9px 16px;background:var(--orange);color:#fff;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">+ Add New Grade</button>
+      </div>
+
+      <div id="rb-add-grade-form" style="display:none;background:var(--bg);border:1.5px solid var(--orange);border-radius:12px;padding:16px;margin-bottom:16px">
+        <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text);margin-bottom:14px">New Grade</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="rb-field">
+            <label>Grade Name *</label>
+            <input type="text" id="ng-name" placeholder="e.g. LDPE FE8000" autocomplete="off">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="rb-field">
+              <label>Polymer Group *</label>
+              <select id="ng-group">
+                <option value="">Select group</option>
+                <option value="ABS">ABS</option>
+                <option value="BIO POLYMERS">BIO POLYMERS</option>
+                <option value="DOW SPECIALITY">DOW SPECIALITY</option>
+                <option value="EVA">EVA</option>
+                <option value="EVOH">EVOH</option>
+                <option value="HDPE">HDPE</option>
+                <option value="LDPE">LDPE</option>
+                <option value="LLDPE">LLDPE</option>
+                <option value="MASTER BATCH">MASTER BATCH</option>
+                <option value="MDPE">MDPE</option>
+                <option value="MLLDPE">MLLDPE</option>
+                <option value="NYLON">NYLON</option>
+                <option value="PC">PC</option>
+                <option value="PCR">PCR</option>
+                <option value="PET">PET</option>
+                <option value="PP">PP</option>
+                <option value="PPCP">PPCP</option>
+                <option value="PVC">PVC</option>
+                <option value="SAN">SAN</option>
+                <option value="WIRE &amp; CABLE">WIRE &amp; CABLE</option>
+              </select>
+            </div>
+            <div class="rb-field">
+              <label>Sub Group</label>
+              <input type="text" id="ng-sub" placeholder="e.g. LDPE LAMINATION" autocomplete="off">
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="rb-field">
+              <label>Supplier *</label>
+              <input type="text" id="ng-supplier" placeholder="e.g. Qatar Energy" autocomplete="off">
+            </div>
+            <div class="rb-field">
+              <label>HS Code</label>
+              <input type="text" id="ng-hs" placeholder="e.g. 3901.10.00" autocomplete="off">
+            </div>
+          </div>
+          <div class="rb-field">
+            <label>Application</label>
+            <textarea id="ng-application" rows="2" placeholder="e.g. LDPE extrusion lamination and coating application"></textarea>
+          </div>
+          <div class="rb-field">
+            <label>Notes</label>
+            <textarea id="ng-notes" rows="2" placeholder="Any internal notes..."></textarea>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:4px">
+            <button onclick="rbSaveNewGrade()" style="padding:10px 18px;background:var(--orange);color:#fff;border:none;border-radius:8px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer">Save Grade</button>
+            <button onclick="rbToggleAddGrade()" style="padding:10px 18px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;color:var(--muted)">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="rb-grade-search-wrap">
+        <input type="text" id="rb-grade-search" placeholder="Search catalogue..." oninput="rbFilterGrades()" autocomplete="off">
+      </div>
+      <div id="rb-grade-list"><div class="loading-bar"></div></div>
+    </div>
+
+  </div>
+
+  <!-- All tab -->
+  <div class="tab-content" id="tab-all">
+    <div class="filter-bar" id="statusFilterBar">
+      <div class="filter-chip active" onclick="setStatusFilter('all', this)">All</div>
+      <div class="filter-chip" onclick="setStatusFilter('pending', this)">Pending</div>
+      <div class="filter-chip" onclick="setStatusFilter('quoted', this)">Quoted</div>
+      <div class="filter-chip" onclick="setStatusFilter('denied', this)">Denied</div>
+    </div>
+    <div class="filter-bar" id="allSpFilterBar"></div>
+    <div id="allContainer"><div class="loading-bar"></div></div>
+  </div>
+
+  <!-- Login activity tab -->
+  <div class="tab-content" id="tab-activity">
+    <div class="act-toolbar">
+      <div class="filter-bar" id="actFilterBar" style="margin:0;flex:1">
+        <div class="filter-chip active" id="actChipFlagged" onclick="actSetView('flagged')">Flagged</div>
+        <div class="filter-chip" id="actChipAccounts" onclick="actSetView('accounts')">By account</div>
+        <div class="filter-chip" id="actChipAll" onclick="actSetView('all')">All activity</div>
+      </div>
+      <button class="act-refresh" onclick="loadActivity()">↻ Refresh</button>
+    </div>
+    <div class="act-note" id="actNote">Shows the most recent 500 logins and page opens.</div>
+    <div id="activityContainer"><div class="loading-bar"></div></div>
+  </div>
+</main>
+
+</div><!-- /app -->
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+  import { getFirestore, collection, doc, updateDoc, setDoc, getDoc, getDocs, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp }
+    from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+  import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail }
+    from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+  import { getStorage, ref, uploadBytesResumable, getDownloadURL }
+    from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
+
+  // ── PASTE YOUR FIREBASE CONFIG HERE ──
+  const firebaseConfig = {
+    apiKey: "AIzaSyBwH3zGwfuMDHLvaZxug2uWVU35O8a9FQw",
+    authDomain: "lila-quotes.firebaseapp.com",
+    projectId: "lila-quotes",
+    storageBucket: "lila-quotes.firebasestorage.app",
+    messagingSenderId: "133968291740",
+    appId: "1:133968291740:web:1abb72d1c129ea655d8a59"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  // ════════════════════════════════════════════
+  // Management access
+  // ════════════════════════════════════════════
+
+  // Emails allowed into this page. While this list is empty, any signed-in
+  // account gets in (test mode). At lock-down, the management emails go here
+  // AND in the Firestore rules. The rules are what actually protect the data.
+  const MANAGEMENT_EMAILS = [];
+
+  function isManagement(user) {
+    if (MANAGEMENT_EMAILS.length === 0) return true;
+    return MANAGEMENT_EMAILS.includes((user.email || '').toLowerCase());
+  }
+
+  // ════════════════════════════════════════════
+  // Device info (for the activity log)
+  // ════════════════════════════════════════════
+
+  function getDeviceId() {
+    let id = null;
+    try { id = localStorage.getItem('lilaDeviceId'); } catch (e) {}
+    if (!id) {
+      id = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      try { localStorage.setItem('lilaDeviceId', id); } catch (e) {}
+    }
+    return id;
+  }
+
+  function describeDevice() {
+    const ua = navigator.userAgent || '';
+    let os = 'Unknown device';
+    if (/iPhone/.test(ua)) os = 'iPhone';
+    else if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) os = 'iPad';
+    else if (/Android/.test(ua)) os = /Mobile/.test(ua) ? 'Android phone' : 'Android tablet';
+    else if (/Macintosh/.test(ua)) os = 'Mac';
+    else if (/Windows/.test(ua)) os = 'Windows PC';
+    else if (/Linux/.test(ua)) os = 'Linux PC';
+
+    let browser = 'Browser';
+    if (/Edg/.test(ua)) browser = 'Edge';
+    else if (/SamsungBrowser/.test(ua)) browser = 'Samsung Internet';
+    else if (/CriOS/.test(ua)) browser = 'Chrome';
+    else if (/FxiOS|Firefox/.test(ua)) browser = 'Firefox';
+    else if (/Chrome/.test(ua)) browser = 'Chrome';
+    else if (/Safari/.test(ua)) browser = 'Safari';
+
+    const standalone = window.navigator.standalone === true ||
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+
+    return { label: `${os} · ${browser}${standalone ? ' (home screen)' : ''}`, os, browser, standalone, ua };
+  }
+
+  const DEVICE_ID = getDeviceId();
+  const DEVICE = describeDevice();
+
+  // Management logins are logged too, but there is no one-device rule here,
+  // because three people share the management account.
+  async function logEvent(user, event) {
+    try {
+      await addDoc(collection(db, 'login_log'), {
+        uid: user.uid,
+        email: user.email || '',
+        event,
+        page: 'management',
+        deviceId: DEVICE_ID,
+        device: DEVICE.label,
+        os: DEVICE.os,
+        browser: DEVICE.browser,
+        standalone: DEVICE.standalone,
+        userAgent: DEVICE.ua,
+        at: serverTimestamp()
+      });
+    } catch (e) {
+      console.error('Could not write login log:', e);
+    }
+  }
+
+  // ════════════════════════════════════════════
+  // Screens and sign-in
+  // ════════════════════════════════════════════
+
+  let freshLogin = false;
+  let unsubQuotes = null;
+
+  function showLogin() {
+    document.getElementById('boot').style.display = 'none';
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('auth-screen').style.display = 'flex';
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = false;
+    btn.textContent = 'Sign in';
+  }
+
+  function showApp(user) {
+    document.getElementById('boot').style.display = 'none';
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('accountBtn').textContent = (user.email || '?').trim().charAt(0).toUpperCase();
+  }
+
+  function showAuthError(msg) {
+    const el = document.getElementById('authError');
+    el.textContent = msg;
+    el.style.display = msg ? 'block' : 'none';
+    if (msg) document.getElementById('authInfo').style.display = 'none';
+  }
+
+  function showAuthInfo(msg) {
+    const el = document.getElementById('authInfo');
+    el.textContent = msg;
+    el.style.display = msg ? 'block' : 'none';
+    if (msg) document.getElementById('authError').style.display = 'none';
+  }
+
+  function friendlyAuthError(e) {
+    const code = e && e.code ? e.code : '';
+    if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-login-credentials'].includes(code))
+      return 'Email or password is incorrect.';
+    if (code === 'auth/user-disabled') return 'This account has been switched off.';
+    if (code === 'auth/too-many-requests') return 'Too many attempts. Wait a few minutes and try again.';
+    if (code === 'auth/network-request-failed') return 'No internet connection. Check your network and try again.';
+    if (code === 'auth/invalid-email') return 'Enter a valid email address.';
+    return 'Could not sign in. Please try again.';
+  }
+
+  function stopListeners() {
+    if (unsubQuotes) { unsubQuotes(); unsubQuotes = null; }
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    if (!email || !password) { showAuthError('Enter your email and password.'); return; }
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true;
+    btn.textContent = 'Signing in...';
+    showAuthError('');
+    showAuthInfo('');
+    freshLogin = true;
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      document.getElementById('loginPassword').value = '';
+    } catch (e) {
+      freshLogin = false;
+      console.error(e);
+      showAuthError(friendlyAuthError(e));
+      btn.disabled = false;
+      btn.textContent = 'Sign in';
+    }
+  });
+
+  document.getElementById('forgotBtn').addEventListener('click', async () => {
+    const email = document.getElementById('loginEmail').value.trim();
+    if (!email) { showAuthError('Type your email above first, then tap "Forgot password?" again.'); return; }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      showAuthInfo('If this email has an account, a reset link is on its way. Check your junk folder too.');
+    } catch (e) {
+      console.error(e);
+      showAuthError(e.code === 'auth/invalid-email' ? 'Enter a valid email address.' : 'Could not send the reset email. Try again in a minute.');
+    }
+  });
+
+  document.getElementById('accountBtn').addEventListener('click', async () => {
+    const user = auth.currentUser;
+    if (!user) return;
+    if (!confirm(`Signed in as ${user.email}\n\nSign out?`)) return;
+    await logEvent(user, 'logout');
+    stopListeners();
+    await signOut(auth);
+    showAuthInfo('You have signed out.');
+  });
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      stopListeners();
+      showLogin();
+      return;
+    }
+    if (!isManagement(user)) {
+      await logEvent(user, 'denied');
+      await signOut(auth);
+      showLogin();
+      showAuthError('This account does not have management access.');
+      return;
+    }
+    const event = freshLogin ? 'login' : 'open';
+    freshLogin = false;
+    logEvent(user, event);
+    showApp(user);
+    startQuotes();
+    loadGrades();
+  });
+
+  // ── State ──
+  let allQuotes = [];
+  let isFirstLoad = true;
+  let spFilter = 'all';
+  let statusFilter = 'all';
+  let allSpFilter = 'all';
+
+  // ── Tabs ──
+  window.switchTab = function(tab) {
+    if (Object.keys(rbPendingChanges).length > 0) {
+      const confirmed = confirm('You have unsaved rate changes. Save before leaving?');
+      if (confirmed) {
+        const isOnActive = document.getElementById('rbnav-active').classList.contains('active');
+        if (isOnActive) rbSaveActiveRates();
+        else rbSaveRates();
+        return;
+      }
+      rbPendingChanges = {};
+      document.getElementById('rb-save-bar').style.display = 'none';
+      document.getElementById('rb-active-save-bar').style.display = 'none';
+    }
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    const tabIndex = ['pending','all','ratebook','activity'].indexOf(tab);
+    if (tabIndex >= 0) document.querySelectorAll('.tab')[tabIndex].classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.getElementById(`tab-${tab}`).classList.add('active');
+    if (tab === 'activity' && !actLoaded) loadActivity();
+    if (tab === 'ratebook') {
+      const activeSubTab = document.getElementById('rbnav-active').classList.contains('active') ? 'active' :
+                           document.getElementById('rbnav-rates').classList.contains('active') ? 'rates' : 'grades';
+      if (activeSubTab === 'active') rbRenderActiveGrades();
+      else if (activeSubTab === 'rates') rbRenderRates();
+      else rbRenderGrades();
+    }
+  };
+
+  window.setStatusFilter = function(status, el) {
+    statusFilter = status;
+    document.querySelectorAll('#statusFilterBar .filter-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    renderAll();
+  };
+
+  window.setSpFilter = function(sp, el) {
+    spFilter = sp;
+    document.querySelectorAll('#spFilterBar .filter-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    renderPending();
+  };
+
+  window.setAllSpFilter = function(sp, el) {
+    allSpFilter = sp;
+    document.querySelectorAll('#allSpFilterBar .filter-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    renderAll();
+  };
+
+  // ── Live listener (started only after sign-in) ──
+  function startQuotes() {
+    if (unsubQuotes) unsubQuotes();
+    isFirstLoad = true;
+    const q = query(collection(db, 'quotes'), orderBy('submittedAt', 'desc'));
+    unsubQuotes = onSnapshot(q, onQuotesSnapshot, (err) => {
+      console.error('Could not load quotes:', err);
+      showToast('Could not load quotes', 'error');
+    });
+  }
+
+  function onQuotesSnapshot(snapshot) {
+    const newCount = snapshot.docs.filter(d => d.data().status === 'pending').length;
+
+    if (!isFirstLoad) {
+      const oldPending = allQuotes.filter(q => q.status === 'pending').length;
+      if (newCount > oldPending) {
+        showToast('New quote request received!', 'success');
+        triggerNotification();
+        document.getElementById('notifDot').style.display = 'block';
+      }
+    }
+
+    allQuotes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+    isFirstLoad = false;
+
+    updateStats();
+    buildSpFilters();
+    buildAllSpFilters();
+    renderPending();
+    renderAll();
+  }
+
+  function updateStats() {
+    const pending = allQuotes.filter(q => q.status === 'pending' || q.status === 'counter_pending').length;
+    const quoted = allQuotes.filter(q => ['quoted','final','counter_pending','deal_concluded','deal_lost'].includes(q.status)).length;
+    const denied = allQuotes.filter(q => q.status === 'denied' || q.status === 'final_denied').length;
+    const concluded = allQuotes.filter(q => q.status === 'deal_concluded').length;
+    const lost = allQuotes.filter(q => q.status === 'deal_lost').length;
+    document.getElementById('statPending').textContent = pending;
+    document.getElementById('statQuoted').textContent = quoted;
+    document.getElementById('statDenied').textContent = denied;
+    document.getElementById('statTotal').textContent = allQuotes.length;
+    document.getElementById('statConcluded').textContent = concluded;
+    document.getElementById('statLost').textContent = lost;
+    document.getElementById('pendingBadge').textContent = pending;
+
+    // App icon badge
+    if ('setAppBadge' in navigator) {
+      if (pending > 0) {
+        navigator.setAppBadge(pending).catch(() => {});
+      } else {
+        navigator.clearAppBadge().catch(() => {});
+      }
+    }
+  }
+
+  function buildSpFilters() {
+    const spNames = [...new Set(allQuotes.filter(q => q.status === 'pending' || q.status === 'counter_pending').map(q => q.spName))];
+    const bar = document.getElementById('spFilterBar');
+    bar.innerHTML = `<div class="filter-chip ${spFilter==='all'?'active':''}" onclick="setSpFilter('all', this)">All SPs</div>`;
+    spNames.forEach(name => {
+      const chip = document.createElement('div');
+      chip.className = `filter-chip ${spFilter === name ? 'active' : ''}`;
+      chip.textContent = name.split(' ')[0]; // First name only
+      chip.onclick = function() { window.setSpFilter(name, this); };
+      bar.appendChild(chip);
+    });
+  }
+
+  function buildAllSpFilters() {
+    const spNames = [...new Set(allQuotes.map(q => q.spName))].sort();
+    const bar = document.getElementById('allSpFilterBar');
+    bar.innerHTML = `<div class="filter-chip ${allSpFilter==='all'?'active':''}" onclick="setAllSpFilter('all', this)">All SPs</div>`;
+    spNames.forEach(name => {
+      const chip = document.createElement('div');
+      chip.className = `filter-chip ${allSpFilter === name ? 'active' : ''}`;
+      chip.textContent = name.split(' ')[0];
+      chip.onclick = function() { window.setAllSpFilter(name, this); };
+      bar.appendChild(chip);
+    });
+  }
+
+  function renderPending() {
+    const container = document.getElementById('pendingContainer');
+    let quotes = allQuotes.filter(q => q.status === 'pending' || q.status === 'counter_pending');
+    if (spFilter !== 'all') quotes = quotes.filter(q => q.spName === spFilter);
+
+    if (quotes.length === 0) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">✅</div>No pending requests. All caught up!</div>`;
+      return;
+    }
+    container.innerHTML = '';
+    quotes.forEach(q => container.appendChild(buildCard(q, true)));
+  }
+
+  function renderAll() {
+    const container = document.getElementById('allContainer');
+    let quotes = [...allQuotes];
+    if (statusFilter !== 'all') quotes = quotes.filter(q => q.status === statusFilter);
+    if (allSpFilter !== 'all') quotes = quotes.filter(q => q.spName === allSpFilter);
+
+    if (quotes.length === 0) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div>No requests found.</div>`;
+      return;
+    }
+
+    container.innerHTML = '';
+    let lastDateLabel = null;
+
+    quotes.forEach(q => {
+      const dateLabel = q.submittedAt?.toDate
+        ? q.submittedAt.toDate().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+        : 'Recent';
+
+      if (dateLabel !== lastDateLabel) {
+        const sep = document.createElement('div');
+        sep.className = 'date-separator';
+        sep.innerHTML = `<div class="date-separator-label">${dateLabel}</div><div class="date-separator-line"></div>`;
+        container.appendChild(sep);
+        lastDateLabel = dateLabel;
+      }
+
+      container.appendChild(buildCard(q, false));
+    });
+  }
+
+  function buildCard(d, isNew) {
+    const card = document.createElement('div');
+    const isActionable = d.status === 'pending' || d.status === 'counter_pending';
+    card.className = `quote-card${isNew && isActionable ? ' new-card' : ''}`;
+    card.id = `card-${d.id}`;
+
+    const date = d.submittedAt?.toDate
+      ? d.submittedAt.toDate().toLocaleDateString('en-IN', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' })
+      : 'Just now';
+
+    const statusMap = {
+      'pending': ['status-pending', '⏳ Pending'],
+      'quoted': ['status-quoted', '✓ Quoted'],
+      'denied': ['status-denied', '✕ Denied'],
+      'counter_pending': ['status-counter_pending', '↩ Counter Bid'],
+      'final': ['status-final', '✓ Final'],
+      'final_denied': ['status-final_denied', '✕ Final Denied'],
+      'deal_concluded': ['status-quoted', '🤝 Deal Concluded'],
+      'deal_lost': ['status-denied', '❌ Deal Lost'],
+    };
+    const [statusClass, statusLabel] = statusMap[d.status] || ['status-pending', '⏳ Pending'];
+
+    let bodyHtml = '';
+
+    if (d.remarks) {
+      bodyHtml += `<div class="sp-remarks">💬 "${d.remarks}"</div>`;
+    }
+
+    // Grade rows
+    d.grades.forEach((g, idx) => {
+      const showPriceInput = d.status === 'pending';
+      const showFinalPriceInput = d.status === 'counter_pending';
+      const priceDisplay = g.price ? `<div style="color:var(--success);font-weight:600;font-size:15px;margin-top:4px">Round 1: ₹${Number(g.price).toLocaleString('en-IN')} / KG</div>${d.counter?.price ? `<div style="color:var(--orange);font-weight:600;font-size:14px;margin-top:4px">SP Counter: ₹${Number(d.counter.price).toLocaleString('en-IN')} / KG${d.counter.reason ? ` — ${d.counter.reason}` : ''}</div>` : ''}` : '';
+      const finalPriceDisplay = g.finalPrice ? `<div style="color:var(--success);font-weight:700;font-size:16px;margin-top:4px">Final: ₹${Number(g.finalPrice).toLocaleString('en-IN')} / KG</div>` : '';
+
+      bodyHtml += `
+        <div class="grade-response-row">
+          <div class="grade-name">${g.grade}</div>
+          <div class="grade-details-row">
+            <div class="detail-chip"><span>Qty</span>${g.qty} MT</div>
+            <div class="detail-chip"><span>Payment</span>${g.payment}</div>
+            <div class="detail-chip"><span>Delivery</span>${g.delivery}</div>
+          </div>
+          ${showPriceInput ? `
+            <div class="price-field">
+              <label>₹ / KG</label>
+              <input type="number" id="price-${d.id}-${idx}" placeholder="Enter price" min="0">
+            </div>
+          ` : priceDisplay}
+          ${showFinalPriceInput ? `
+            <div class="price-field" style="margin-top:8px">
+              <label>Final ₹ / KG</label>
+              <input type="number" id="final-price-${d.id}-${idx}" placeholder="Enter final price" min="0">
+            </div>
+          ` : finalPriceDisplay}
+        </div>
+      `;
+    });
+
+    // Counter bid banner
+    if (d.status === 'counter_pending' && d.counter) {
+      bodyHtml += `
+        <div class="counter-banner">
+          <div class="counter-banner-label">↩ SP Counter Bid</div>
+          <div class="counter-price-display">₹${Number(d.counter.price).toLocaleString('en-IN')} / KG</div>
+          ${d.counter.reason ? `<div class="counter-reason">"${d.counter.reason}"</div>` : ''}
+        </div>
+      `;
+    }
+
+    // Action panel
+    if (d.status === 'pending') {
+      bodyHtml += `
+        <div class="action-panel">
+          <div class="remarks-field">
+            <label>Remarks — visible to SP on quote or denial (optional)</label>
+            <textarea id="mgmt-remarks-${d.id}" rows="2" placeholder="e.g. Price valid for 3 days / Denial reason..."></textarea>
+          </div>
+          <div class="action-buttons">
+            <button class="btn-quote" onclick="submitQuote('${d.id}', ${d.grades.length})">✓ Send Quote</button>
+            <button class="btn-deny" onclick="denyQuote('${d.id}')">✕ Deny</button>
+          </div>
+        </div>
+      `;
+    } else if (d.status === 'counter_pending') {
+      bodyHtml += `
+        <div class="action-panel">
+          <div class="remarks-field">
+            <label>Remarks — visible to SP (optional)</label>
+            <textarea id="final-remarks-${d.id}" rows="2" placeholder="e.g. Best price, cannot go lower / Counter accepted..."></textarea>
+          </div>
+          <div class="action-buttons">
+            <button class="btn-quote" onclick="submitFinal('${d.id}', ${d.grades.length})">✓ Send Final Price</button>
+            <button class="btn-deny" onclick="denyFinal('${d.id}')">✕ Deny Final</button>
+          </div>
+        </div>
+      `;
+    } else if (d.status === 'quoted') {
+      bodyHtml += `<div class="response-summary quoted"><strong>✓ Quote Sent</strong>${d.response?.remarks ? '<br>' + d.response.remarks : ''}</div>`;
+    } else if (d.status === 'denied') {
+      bodyHtml += `<div class="response-summary denied"><strong>✕ Denied</strong><br>${d.response?.remarks || 'No reason provided'}</div>`;
+    } else if (d.status === 'final') {
+      bodyHtml += `<div class="response-summary quoted"><strong>✓ Final Price Sent</strong>${d.finalResponse?.remarks ? '<br>' + d.finalResponse.remarks : ''}</div>`;
+    } else if (d.status === 'final_denied') {
+      bodyHtml += `<div class="response-summary denied"><strong>✕ Final Denied</strong><br>${d.finalResponse?.remarks || 'No reason provided'}</div>`;
+    } else if (d.status === 'deal_concluded' || d.status === 'deal_lost') {
+      const isDone = d.status === 'deal_concluded';
+      bodyHtml += `
+        <div class="response-summary ${isDone ? 'quoted' : 'denied'}">
+          <strong>${isDone ? '🤝 Deal Concluded' : '❌ Deal Lost'}</strong>
+          ${d.dealOutcome ? `
+            <div style="margin-top:8px;font-size:13px;color:var(--charcoal-light)">
+              ${d.dealOutcome.grades ? d.dealOutcome.grades.map(g => `
+                <div style="margin-bottom:6px;padding:8px;background:var(--bg);border-radius:8px">
+                  <div style="font-weight:600">${g.grade}</div>
+                  <div>${isDone ? `Qty Sold: ${g.qtySold} MT · ₹${Number(g.actualRate || g.price).toLocaleString('en-IN')} / KG${g.actualRate && g.actualRate !== g.price ? ` <span style="color:var(--muted);font-size:11px">(quoted ₹${Number(g.price).toLocaleString('en-IN')})</span>` : ''}` : `Lost: ${g.lostReason || 'No reason given'}`}</div>
+                </div>
+              `).join('') : ''}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    card.innerHTML = `
+      <div class="quote-card-header" onclick="toggleCard('${d.id}')">
+        <div>
+          <div class="quote-customer">${d.customerName}</div>
+          <div class="quote-sp">${d.spName}</div>
+          <div class="quote-meta">${d.grades.length} grade${d.grades.length > 1 ? 's' : ''} · ${date}</div>
+        </div>
+        <div style="display:flex;align-items:center">
+          <span class="status-pill ${statusClass}">${statusLabel}</span>
+          <span class="chevron" id="chev-mgmt-${d.id}">▼</span>
+        </div>
+      </div>
+      <div class="quote-body" id="body-mgmt-${d.id}">${bodyHtml}</div>
+    `;
+
+    if (isActionable) {
+      setTimeout(() => {
+        document.getElementById(`body-mgmt-${d.id}`)?.classList.add('open');
+        document.getElementById(`chev-mgmt-${d.id}`)?.classList.add('open');
+      }, 50);
+    }
+
+    return card;
+  }
+
+  window.toggleCard = function(id) {
+    document.getElementById(`body-mgmt-${id}`)?.classList.toggle('open');
+    document.getElementById(`chev-mgmt-${id}`)?.classList.toggle('open');
+  };
+
+  // ── Submit Quote ──
+  window.submitQuote = async function(docId, gradeCount) {
+    const gradesWithPrices = [];
+    let valid = true;
+
+    // Find the quote data
+    const quote = allQuotes.find(q => q.id === docId);
+    if (!quote) return;
+
+    for (let i = 0; i < gradeCount; i++) {
+      const priceInput = document.getElementById(`price-${docId}-${i}`);
+      const price = priceInput?.value.trim();
+      if (!price || isNaN(price) || Number(price) <= 0) {
+        valid = false; break;
+      }
+      gradesWithPrices.push({ ...quote.grades[i], price });
+    }
+
+    if (!valid) { showToast('Enter price for all grades', 'error'); return; }
+
+    const remarks = document.getElementById(`mgmt-remarks-${docId}`)?.value.trim() || '';
+
+    try {
+      await updateDoc(doc(db, 'quotes', docId), {
+        status: 'quoted',
+        grades: gradesWithPrices,
+        response: { remarks, respondedAt: serverTimestamp() }
+      });
+      showToast('Quote sent to SP ✓', 'success');
+    } catch (e) {
+      showToast('Error. Try again.', 'error');
+      console.error(e);
+    }
+  };
+
+  // ── Deny ──
+  window.denyQuote = async function(docId) {
+    const remarks = document.getElementById(`mgmt-remarks-${docId}`)?.value.trim() || '';
+    if (!confirm('Deny this quotation request?')) return;
+
+    try {
+      await updateDoc(doc(db, 'quotes', docId), {
+        status: 'denied',
+        response: { remarks, respondedAt: serverTimestamp() }
+      });
+      showToast('Request denied', '');
+    } catch (e) {
+      showToast('Error. Try again.', 'error');
+      console.error(e);
+    }
+  };
+
+  // ── Submit Final Price ──
+  window.submitFinal = async function(docId, gradeCount) {
+    const quote = allQuotes.find(q => q.id === docId);
+    if (!quote) return;
+
+    const gradesWithFinalPrices = [];
+    let valid = true;
+
+    for (let i = 0; i < gradeCount; i++) {
+      const priceInput = document.getElementById(`final-price-${docId}-${i}`);
+      const price = priceInput?.value.trim();
+      if (!price || isNaN(price) || Number(price) <= 0) { valid = false; break; }
+      gradesWithFinalPrices.push({ ...quote.grades[i], finalPrice: price });
+    }
+
+    if (!valid) { showToast('Enter final price for all grades', 'error'); return; }
+
+    const remarks = document.getElementById(`final-remarks-${docId}`)?.value.trim() || '';
+
+    try {
+      await updateDoc(doc(db, 'quotes', docId), {
+        status: 'final',
+        grades: gradesWithFinalPrices,
+        finalResponse: { remarks, respondedAt: serverTimestamp() }
+      });
+      showToast('Final price sent ✓', 'success');
+    } catch (e) {
+      showToast('Error. Try again.', 'error');
+    }
+  };
+
+  // ── Deny Final ──
+  window.denyFinal = async function(docId) {
+    const remarks = document.getElementById(`final-remarks-${docId}`)?.value.trim() || '';
+    if (!confirm('Deny this counter bid? This is final.')) return;
+
+    try {
+      await updateDoc(doc(db, 'quotes', docId), {
+        status: 'final_denied',
+        finalResponse: { remarks, respondedAt: serverTimestamp() }
+      });
+      showToast('Counter denied', '');
+    } catch (e) {
+      showToast('Error. Try again.', 'error');
+    }
+  };
+
+  // ── Notifications ──
+  window.requestNotifPermission = async function() {
+    if (!('Notification' in window)) {
+      showToast('Notifications not supported on this browser', 'error'); return;
+    }
+    const permission = await Notification.requestPermission();
+    if (permission === 'granted') {
+      showToast('Notifications enabled ✓', 'success');
+      document.getElementById('notifBtn').textContent = '🔔';
+    } else {
+      showToast('Notifications blocked', 'error');
+    }
+  };
+
+  function triggerNotification() {
+    if (Notification.permission === 'granted') {
+      new Notification('Lila Quotes', {
+        body: 'New quotation request received',
+        icon: 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js' // placeholder
+      });
+    }
+  }
+
+  // ── Toast ──
+  
+  // ── PWA Install prompt ──
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('installBanner').classList.add('show');
+  });
+
+  document.getElementById('installBtn')?.addEventListener('click', async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBanner').classList.remove('show');
+    }
+  });
+
+  window.addEventListener('appinstalled', () => {
+    document.getElementById('installBanner').classList.remove('show');
+  });
+
+  const storage = getStorage(app);
+
+
+  // ── Ratebook state ──
+  let rbRatesMap = {};
+  let rbPendingChanges = {};
+  let rbRateQuery = '';
+  let rbGradeQuery = '';
+  let rbOpenGradeId = null;
+
+  // ── Load grades from Firestore ──
+  // ── Load grades once (not real-time) ──
+  async function loadGrades() {
+    try {
+      const snap = await getDocs(collection(db, 'grades'));
+      rbRatesMap = {};
+      snap.forEach(d => { rbRatesMap[d.id] = d.data(); });
+      rbUpdateInfoBar();
+      // If ratebook tab is active, render current sub-tab
+      const ratebookTab = document.getElementById('tab-ratebook');
+      if (ratebookTab && ratebookTab.classList.contains('active')) {
+        const activeSubTab = document.getElementById('rbnav-active').classList.contains('active') ? 'active' :
+                             document.getElementById('rbnav-rates').classList.contains('active') ? 'rates' : 'grades';
+        if (activeSubTab === 'active') rbRenderActiveGrades();
+        else if (activeSubTab === 'rates') rbRenderRates();
+        else rbRenderGrades();
+      }
+    } catch(e) {
+      console.error('Failed to load grades:', e);
+    }
+  }
+
+  // loadGrades() now runs after sign-in (see onAuthStateChanged)
+
+  // ── Build RB_CATALOGUE from Firestore data ──
+  function buildRbCatalogue() {
+    return Object.entries(rbRatesMap)
+      .filter(([id, d]) => d.grade_name)
+      .map(([id, d]) => ({
+        id,
+        name: d.grade_name || '',
+        group: d.group_name || '',
+        sub: d.sub_group || '',
+        supplier: d.supplier || '',
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  function rbUpdateInfoBar() {
+    const active = Object.values(rbRatesMap).filter(r => r.is_active).length;
+    const total = Object.keys(rbRatesMap).length;
+    document.getElementById('rb-active-count').textContent = active;
+    const allActiveEl = document.getElementById('rb-all-active-count');
+    if (allActiveEl) allActiveEl.textContent = active;
+    const totalEl = document.getElementById('rb-total-count');
+    if (totalEl) totalEl.textContent = total;
+  }
+
+  // ── Render Active Grades ──
+  window.rbRenderActiveGrades = function() {
+    const RB_CATALOGUE = buildRbCatalogue();
+    const activeGrades = RB_CATALOGUE.filter(g => rbRatesMap[g.id]?.is_active);
+
+    const list = document.getElementById('rb-active-list');
+    if (activeGrades.length === 0) {
+      list.innerHTML = '<div style="padding:24px 0;color:var(--muted);font-size:13px">No active grades yet. Go to All Grades to activate grades.</div>';
+      return;
+    }
+
+    const byGroup = {};
+    activeGrades.forEach(g => {
+      if (!byGroup[g.group]) byGroup[g.group] = [];
+      byGroup[g.group].push(g);
+    });
+
+    let html = '';
+    Object.keys(byGroup).sort().forEach(group => {
+      html += `<div class="rb-group-header">${group}</div>`;
+      byGroup[group].forEach(g => {
+        const r = rbRatesMap[g.id] || {};
+        const rateType = r.rate_type || 'range';
+        const rateMin = r.rate_min ?? '';
+        const rateMax = r.rate_max ?? '';
+        const rateSingle = r.rate_single ?? '';
+        const isModified = !!rbPendingChanges[g.id];
+
+        html += `
+          <div class="rb-rate-row${isModified ? ' modified' : ''}" id="rbactrow-${g.id}">
+            <div class="rb-rate-left" style="flex:1;min-width:0">
+              <div class="rb-rate-name">${g.name}</div>
+              <div class="rb-rate-sub">${g.supplier ? g.supplier + ' · ' : ''}${g.group}</div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px">
+                <select class="rb-rate-type-select" id="rbacttype-${g.id}" onchange="rbActTypeChange('${g.id}')">
+                  <option value="range"${rateType==='range'?' selected':''}>Range</option>
+                  <option value="single"${rateType==='single'?' selected':''}>Single</option>
+                </select>
+                <div id="rbactrange-${g.id}" style="${rateType==='single'?'display:none':'display:flex;align-items:center;gap:4px'}">
+                  <input class="rb-rate-input" type="number" id="rbactmin-${g.id}" value="${rateMin}" placeholder="Min" oninput="rbActMarkChanged('${g.id}')">
+                  <span class="rb-rate-sep">–</span>
+                  <input class="rb-rate-input" type="number" id="rbactmax-${g.id}" value="${rateMax}" placeholder="Max" oninput="rbActMarkChanged('${g.id}')">
+                </div>
+                <div id="rbactsingle-${g.id}" style="${rateType!=='single'?'display:none':''}">
+                  <input class="rb-rate-input" type="number" id="rbactsingleval-${g.id}" value="${rateSingle}" placeholder="₹/KG" oninput="rbActMarkChanged('${g.id}')">
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    });
+
+    list.innerHTML = html;
+  };
+
+  window.rbActTypeChange = function(id) {
+    const type = document.getElementById(`rbacttype-${id}`).value;
+    document.getElementById(`rbactrange-${id}`).style.display = type === 'single' ? 'none' : '';
+    document.getElementById(`rbactsingle-${id}`).style.display = type === 'single' ? '' : 'none';
+    rbActMarkChanged(id);
+  };
+
+  window.rbActMarkChanged = function(id) {
+    rbPendingChanges[id] = true;
+    document.getElementById(`rbactrow-${id}`)?.classList.add('modified');
+    const count = Object.keys(rbPendingChanges).length;
+    document.getElementById('rb-active-save-bar').style.display = count > 0 ? 'flex' : 'none';
+    document.getElementById('rb-active-pending-changes').textContent = `${count} unsaved change${count !== 1 ? 's' : ''}`;
+  };
+
+  window.rbSaveActiveRates = async function() {
+    const btn = document.querySelector('#rb-active-save-bar .rb-save-btn');
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    const ids = Object.keys(rbPendingChanges);
+    const promises = ids.map(async (id) => {
+      const rateType = document.getElementById(`rbacttype-${id}`)?.value || 'range';
+      const rateMin = parseFloat(document.getElementById(`rbactmin-${id}`)?.value) || null;
+      const rateMax = parseFloat(document.getElementById(`rbactmax-${id}`)?.value) || null;
+      const rateSingle = parseFloat(document.getElementById(`rbactsingleval-${id}`)?.value) || null;
+      const existing = rbRatesMap[id] || {};
+      await setDoc(doc(db, 'grades', id), {
+        ...existing,
+        is_active: true,
+        rate_type: rateType,
+        rate_min: rateType === 'range' ? rateMin : null,
+        rate_max: rateType === 'range' ? rateMax : null,
+        rate_single: rateType === 'single' ? rateSingle : null,
+        last_updated: serverTimestamp(),
+      });
+    });
+
+    try {
+      await Promise.all(promises);
+      rbPendingChanges = {};
+      btn.disabled = false;
+      btn.textContent = 'Save Rate Changes';
+      document.getElementById('rb-active-save-bar').style.display = 'none';
+      showToast(`${ids.length} rate${ids.length !== 1 ? 's' : ''} saved ✓`, 'success');
+      ids.forEach(id => document.getElementById(`rbactrow-${id}`)?.classList.remove('modified'));
+      loadGrades();
+    } catch(e) {
+      console.error(e);
+      btn.disabled = false;
+      btn.textContent = 'Save Rate Changes';
+      showToast('Error saving. Try again.', '');
+    }
+  };
+
+  // ── Sub tab switch ──
+  window.rbSubTab = function(tab, force) {
+    if (!force && Object.keys(rbPendingChanges).length > 0) {
+      const confirmed = confirm('You have unsaved rate changes. Save before leaving?');
+      if (confirmed) {
+        const isOnActive = document.getElementById('rbnav-active').classList.contains('active');
+        if (isOnActive) rbSaveActiveRates();
+        else rbSaveRates();
+        return;
+      }
+      rbPendingChanges = {};
+      document.getElementById('rb-save-bar').style.display = 'none';
+      document.getElementById('rb-active-save-bar').style.display = 'none';
+    }
+    document.getElementById('rbnav-active').classList.toggle('active', tab === 'active');
+    document.getElementById('rbnav-rates').classList.toggle('active', tab === 'rates');
+    document.getElementById('rbnav-grades').classList.toggle('active', tab === 'grades');
+    document.getElementById('rb-active-panel').style.display = tab === 'active' ? 'block' : 'none';
+    document.getElementById('rb-rates-panel').style.display = tab === 'rates' ? 'block' : 'none';
+    document.getElementById('rb-grades-panel').style.display = tab === 'grades' ? 'block' : 'none';
+    if (tab === 'grades') rbRenderGrades();
+    if (tab === 'active') rbRenderActiveGrades();
+  };
+
+  // ── Rate filter ──
+  window.rbFilterRates = function() {
+    rbRateQuery = document.getElementById('rb-search').value;
+    rbRenderRates();
+  };
+
+  // ── Render rate list ──
+  window.rbRenderRates = function() {
+    const RB_CATALOGUE = buildRbCatalogue();
+    const query = rbRateQuery.toLowerCase();
+    const filtered = query
+      ? RB_CATALOGUE.filter(g => g.name.toLowerCase().includes(query) || g.group.toLowerCase().includes(query) || (g.supplier||'').toLowerCase().includes(query))
+      : RB_CATALOGUE;
+
+    let html = '';
+    filtered.forEach(g => {
+      const r = rbRatesMap[g.id] || {};
+      const isActive = !!r.is_active;
+      const rateType = r.rate_type || 'range';
+      const rateMin = r.rate_min ?? '';
+      const rateMax = r.rate_max ?? '';
+      const rateSingle = r.rate_single ?? '';
+      const isModified = !!rbPendingChanges[g.id];
+
+      html += `
+        <div class="rb-rate-row${isModified ? ' modified' : ''}" id="rbrow-${g.id}">
+          <div class="rb-rate-left" style="flex:1;min-width:0">
+            <div class="rb-rate-name">${g.name}</div>
+            <div class="rb-rate-sub">${g.supplier ? g.supplier + ' · ' : ''}${g.group}</div>
+            <div class="rb-rate-inputs" id="rbinputs-${g.id}" style="${isActive ? '' : 'display:none'}; margin-top:8px; flex-wrap:wrap; gap:6px;">
+              <select class="rb-rate-type-select" id="rbtype-${g.id}" onchange="rbTypeChange('${g.id}')">
+                <option value="range"${rateType==='range'?' selected':''}>Range</option>
+                <option value="single"${rateType==='single'?' selected':''}>Single</option>
+              </select>
+              <div id="rbrange-${g.id}" style="${rateType==='single'?'display:none':'display:flex;align-items:center;gap:4px'}">
+                <input class="rb-rate-input" type="number" id="rbmin-${g.id}" value="${rateMin}" placeholder="Min" oninput="rbMarkChanged('${g.id}')">
+                <span class="rb-rate-sep">–</span>
+                <input class="rb-rate-input" type="number" id="rbmax-${g.id}" value="${rateMax}" placeholder="Max" oninput="rbMarkChanged('${g.id}')">
+              </div>
+              <div id="rbsingle-${g.id}" style="${rateType!=='single'?'display:none':''}">
+                <input class="rb-rate-input" type="number" id="rbsingleval-${g.id}" value="${rateSingle}" placeholder="₹/KG" oninput="rbMarkChanged('${g.id}')">
+              </div>
+            </div>
+          </div>
+          <div class="rb-rate-controls" style="flex-shrink:0;margin-left:12px">
+            <button class="rb-toggle-switch${isActive ? ' on' : ''}" id="rbtog-${g.id}" onclick="rbToggleActive('${g.id}')" title="${isActive ? 'Active' : 'Inactive'}"></button>
+          </div>
+        </div>
+      `;
+    });
+
+    document.getElementById('rb-rate-list').innerHTML = html || '<div style="padding:20px;color:var(--muted);font-size:13px">No grades match your search</div>';
+  };
+
+  window.rbToggleActive = function(id) {
+    const btn = document.getElementById(`rbtog-${id}`);
+    const inputs = document.getElementById(`rbinputs-${id}`);
+    const isNowActive = !btn.classList.contains('on');
+    btn.classList.toggle('on', isNowActive);
+    if (inputs) {
+      inputs.style.display = isNowActive ? 'flex' : 'none';
+    }
+    rbMarkChanged(id);
+  };
+
+  window.rbTypeChange = function(id) {
+    const type = document.getElementById(`rbtype-${id}`).value;
+    document.getElementById(`rbrange-${id}`).style.display = type === 'single' ? 'none' : '';
+    document.getElementById(`rbsingle-${id}`).style.display = type === 'single' ? '' : 'none';
+    rbMarkChanged(id);
+  };
+
+  window.rbMarkChanged = function(id) {
+    rbPendingChanges[id] = true;
+    document.getElementById(`rbrow-${id}`)?.classList.add('modified');
+    const count = Object.keys(rbPendingChanges).length;
+    document.getElementById('rb-save-bar').style.display = count > 0 ? 'flex' : 'none';
+    document.getElementById('rb-pending-changes').textContent = `${count} unsaved change${count !== 1 ? 's' : ''}`;
+  };
+
+  window.rbSaveRates = async function() {
+    const btn = document.querySelector('.rb-save-btn');
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    const ids = Object.keys(rbPendingChanges);
+    const promises = ids.map(async (id) => {
+      const isActive = document.getElementById(`rbtog-${id}`)?.classList.contains('on') ?? false;
+      const rateType = document.getElementById(`rbtype-${id}`)?.value || 'range';
+      const rateMin = parseFloat(document.getElementById(`rbmin-${id}`)?.value) || null;
+      const rateMax = parseFloat(document.getElementById(`rbmax-${id}`)?.value) || null;
+      const rateSingle = parseFloat(document.getElementById(`rbsingleval-${id}`)?.value) || null;
+
+      const data = {
+        is_active: isActive,
+        rate_type: rateType,
+        rate_min: rateType === 'range' ? rateMin : null,
+        rate_max: rateType === 'range' ? rateMax : null,
+        rate_single: rateType === 'single' ? rateSingle : null,
+        last_updated: serverTimestamp(),
+      };
+
+      // Preserve existing fields like tds_url, notes
+      const existing = rbRatesMap[id] || {};
+      await setDoc(doc(db, 'grades', id), { ...existing, ...data });
+    });
+
+    try {
+      await Promise.all(promises);
+      rbPendingChanges = {};
+      btn.disabled = false;
+      btn.textContent = 'Save Rate Changes';
+      document.getElementById('rb-save-bar').style.display = 'none';
+      showToast(`${ids.length} rate${ids.length !== 1 ? 's' : ''} saved ✓`, 'success');
+      // Remove modified styling
+      ids.forEach(id => document.getElementById(`rbrow-${id}`)?.classList.remove('modified'));
+      loadGrades();
+    } catch (e) {
+      console.error(e);
+      btn.disabled = false;
+      btn.textContent = 'Save Rate Changes';
+      showToast('Error saving rates. Try again.', '');
+    }
+  };
+
+  window.rbToggleAddGrade = function() {
+    const form = document.getElementById('rb-add-grade-form');
+    const isShowing = form.style.display !== 'none';
+    form.style.display = isShowing ? 'none' : 'block';
+    document.getElementById('rb-add-grade-btn').textContent = isShowing ? '+ Add New Grade' : '✕ Cancel';
+    if (!isShowing) {
+      // Clear form
+      ['ng-name','ng-sub','ng-supplier','ng-hs','ng-application','ng-notes'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.getElementById('ng-group').value = '';
+    }
+  };
+
+  window.rbSaveNewGrade = async function() {
+    const name = document.getElementById('ng-name')?.value.trim();
+    const group = document.getElementById('ng-group')?.value;
+    const supplier = document.getElementById('ng-supplier')?.value.trim() || '';
+    if (!name) { showToast('Grade name is required', ''); return; }
+    if (!group) { showToast('Polymer group is required', ''); return; }
+    if (!supplier) { showToast('Supplier is required', ''); return; }
+
+    const sub = document.getElementById('ng-sub')?.value.trim() || '';
+    const hs = document.getElementById('ng-hs')?.value.trim() || '';
+    const application = document.getElementById('ng-application')?.value.trim() || '';
+    const notes = document.getElementById('ng-notes')?.value.trim() || '';
+
+    // Generate a SAP-style ID — use timestamp to ensure uniqueness
+    const gradeId = 'CUSTOM_' + Date.now();
+
+    const btn = document.querySelector('#rb-add-grade-form button');
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    try {
+      await setDoc(doc(db, 'grades', gradeId), {
+        grade_name: name,
+        group_name: group,
+        sub_group: sub,
+        supplier,
+        hs_code: hs,
+        application,
+        notes,
+        is_active: false,
+        tds_url: '',
+        last_updated: serverTimestamp(),
+      });
+      showToast(`${name} added to catalogue ✓`, 'success');
+      rbToggleAddGrade();
+      await loadGrades();
+      rbRenderGrades();
+    } catch(e) {
+      console.error(e);
+      showToast('Error saving grade. Try again.', '');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Save Grade';
+    }
+  };
+  window.rbFilterGrades = function() {
+    rbGradeQuery = document.getElementById('rb-grade-search').value;
+    rbRenderGrades();
+  };
+
+  window.rbRenderGrades = function() {
+    const RB_CATALOGUE = buildRbCatalogue();
+    const query = rbGradeQuery.toLowerCase();
+    const filtered = query
+      ? RB_CATALOGUE.filter(g => g.name.toLowerCase().includes(query) || (g.supplier||'').toLowerCase().includes(query) || g.group.toLowerCase().includes(query))
+      : RB_CATALOGUE;
+
+    // Group by polymer group
+    const byGroup = {};
+    filtered.forEach(g => {
+      if (!byGroup[g.group]) byGroup[g.group] = [];
+      byGroup[g.group].push(g);
+    });
+
+    let html = '';
+    Object.keys(byGroup).sort().forEach(group => {
+      html += `<div class="rb-group-header">${group} (${byGroup[group].length})</div>`;
+      byGroup[group].forEach(g => {
+        const r = rbRatesMap[g.id] || {};
+        const hasTds = !!r.tds_url;
+        html += `
+          <div class="rb-grade-card">
+            <div class="rb-grade-card-header" onclick="rbToggleGrade('${g.id}')">
+              <div>
+                <div class="rb-grade-card-name">${g.name}</div>
+                <div class="rb-grade-card-meta">${g.supplier ? g.supplier + ' · ' : ''}${g.sub}${hasTds ? ' · 📄 TDS' : ''}</div>
+              </div>
+              <span class="chevron" id="rbgchev-${g.id}">▼</span>
+            </div>
+            <div class="rb-grade-edit-body" id="rbgedit-${g.id}">
+              <div class="rb-grade-edit-inner">
+                <div class="rb-field">
+                  <label>Notes / Remarks</label>
+                  <textarea id="rbnotes-${g.id}" rows="2" placeholder="Any internal notes...">${r.notes || ''}</textarea>
+                </div>
+                <div class="rb-tds-section">
+                  <div class="detail-label" style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--muted)">TDS Sheet</div>
+                  ${hasTds ? `<div class="rb-tds-current">📄 <a href="${r.tds_url}" target="_blank" class="rb-tds-link">View current TDS</a></div>` : '<div style="font-size:12px;color:var(--muted)">No TDS uploaded yet</div>'}
+                  <label class="rb-upload-btn">
+                    📎 ${hasTds ? 'Replace TDS' : 'Upload TDS PDF'}
+                    <input type="file" accept=".pdf" style="display:none" onchange="rbUploadTds('${g.id}', this)">
+                  </label>
+                  <div class="rb-uploading" id="rbuploading-${g.id}" style="display:none">Uploading...</div>
+                </div>
+                <button class="rb-grade-save-btn" onclick="rbSaveGrade('${g.id}')">Save</button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    });
+
+    document.getElementById('rb-grade-list').innerHTML = html || '<div style="padding:20px;color:var(--muted);font-size:13px">No grades match your search</div>';
+  };
+
+  window.rbToggleGrade = function(id) {
+    const body = document.getElementById(`rbgedit-${id}`);
+    const chev = document.getElementById(`rbgchev-${id}`);
+    if (rbOpenGradeId && rbOpenGradeId !== id) {
+      document.getElementById(`rbgedit-${rbOpenGradeId}`)?.classList.remove('open');
+      document.getElementById(`rbgchev-${rbOpenGradeId}`)?.classList.remove('open');
+    }
+    body?.classList.toggle('open');
+    chev?.classList.toggle('open');
+    rbOpenGradeId = body?.classList.contains('open') ? id : null;
+  };
+
+  window.rbUploadTds = async function(gradeId, input) {
+    const file = input.files[0];
+    if (!file) return;
+    const uploading = document.getElementById(`rbuploading-${gradeId}`);
+    uploading.style.display = 'block';
+
+    try {
+      const storageRef = ref(storage, `tds/${gradeId}_${file.name}`);
+      const uploadTask = uploadBytesResumable(storageRef, file);
+
+      uploadTask.on('state_changed', null, (err) => {
+        console.error(err);
+        uploading.style.display = 'none';
+        showToast('Upload failed. Try again.', '');
+      }, async () => {
+        const url = await getDownloadURL(uploadTask.snapshot.ref);
+        const existing = rbRatesMap[gradeId] || {};
+        await setDoc(doc(db, 'grades', gradeId), { ...existing, tds_url: url });
+        uploading.style.display = 'none';
+        showToast('TDS uploaded ✓', 'success');
+        rbRenderGrades();
+      });
+    } catch (e) {
+      console.error(e);
+      uploading.style.display = 'none';
+      showToast('Upload failed. Try again.', '');
+    }
+  };
+
+  window.rbSaveGrade = async function(id) {
+    const notes = document.getElementById(`rbnotes-${id}`)?.value.trim() || '';
+    const existing = rbRatesMap[id] || {};
+    try {
+      await setDoc(doc(db, 'grades', id), { ...existing, notes, last_updated: serverTimestamp() });
+      showToast('Saved ✓', 'success');
+    } catch (e) {
+      console.error(e);
+      showToast('Error saving. Try again.', '');
+    }
+  };
+
+  window.sharePendingSummary = function() {
+    const pending = allQuotes.filter(q => q.status === 'pending' || q.status === 'counter_pending');
+    if (pending.length === 0) {
+      showToast('No pending quotes to share', '');
+      return;
+    }
+
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+    const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+
+    let msg = `*Lila Polymers — Pending Quotes*\n${dateStr}, ${timeStr}\n\n`;
+
+    pending.forEach((q, i) => {
+      const status = q.status === 'counter_pending' ? '(Counter Bid)' : '';
+      msg += `*${i + 1}. ${q.customerName}* ${status}\n`;
+      msg += `SP: ${q.spName}\n`;
+      if (q.remarks) msg += `Note: ${q.remarks}\n`;
+      if (q.grades && q.grades.length > 0) {
+        q.grades.forEach(g => {
+          msg += `  • ${g.grade} — ${g.qty} MT`;
+          if (g.payment) msg += ` | ${g.payment}`;
+          if (g.delivery) msg += ` | ${g.delivery}`;
+          msg += '\n';
+        });
+      }
+      msg += '\n';
+    });
+
+    msg += `_${pending.length} pending request${pending.length !== 1 ? 's' : ''} total_`;
+
+    // Copy to clipboard
+    navigator.clipboard.writeText(msg).then(() => {
+      showToast('Summary copied to clipboard ✓', 'success');
+    }).catch(() => {
+      // Fallback — show in alert for manual copy
+      prompt('Copy this summary:', msg);
+    });
+  };
+
+  // ════════════════════════════════════════════
+  // Login activity tab
+  // ════════════════════════════════════════════
+
+  let actLoaded = false;
+  let actEntries = [];   // newest first
+  let actAccounts = [];  // per-account summaries
+  let actView = 'flagged';
+
+  // Log entries are written by SP devices, so treat every field as untrusted text
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  }
+
+  const EVENT_LABELS = {
+    login: 'Signed in',
+    open: 'Opened page',
+    logout: 'Signed out',
+    kicked: 'Signed out: account used on another device',
+    blocked: 'Blocked: account had moved to another device',
+    denied: 'Tried to open the management page',
+  };
+
+  function istHour(d) {
+    return parseInt(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Asia/Kolkata' }).format(d), 10);
+  }
+
+  function fmtTime(d) {
+    return d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+
+  // Works out flags for every entry and builds a summary per account
+  function analyseActivity() {
+    const ascending = [...actEntries].reverse();
+    const byAccount = {};
+
+    ascending.forEach(e => {
+      const key = e.email || e.uid || 'unknown';
+      if (!byAccount[key]) byAccount[key] = { email: key, devices: {}, history: [], events: 0, last: null, flags: {} };
+      const acc = byAccount[key];
+      const when = e.at.toDate();
+      e.flags = [];
+
+      // Device-based flags only apply to the SP ratebook. The management
+      // account is shared by three people, so several devices is normal there.
+      if (e.page === 'ratebook') {
+        if (e.deviceId && !acc.devices[e.deviceId] && Object.keys(acc.devices).length > 0) {
+          e.flags.push({ text: 'New device', level: 'danger' });
+        }
+        const dayAgo = when.getTime() - 24 * 60 * 60 * 1000;
+        const recent = new Set(acc.history.filter(h => h.t >= dayAgo).map(h => h.deviceId));
+        if (e.deviceId) recent.add(e.deviceId);
+        if (recent.size > 1) e.flags.push({ text: `${recent.size} devices in 24h`, level: 'warn' });
+      }
+
+      if (e.event === 'kicked') e.flags.push({ text: 'Kicked out by another device', level: 'danger' });
+      if (e.event === 'blocked') e.flags.push({ text: 'Old device tried to reopen', level: 'danger' });
+      if (e.event === 'denied') e.flags.push({ text: 'Tried management page', level: 'danger' });
+
+      const h = istHour(when);
+      if (h >= 23 || h < 6) e.flags.push({ text: 'Odd hours', level: 'warn' });
+
+      if (e.deviceId) {
+        if (!acc.devices[e.deviceId]) acc.devices[e.deviceId] = { label: e.device || 'Unknown device', last: when, count: 0 };
+        acc.devices[e.deviceId].last = when;
+        acc.devices[e.deviceId].count++;
+        acc.history.push({ t: when.getTime(), deviceId: e.deviceId });
+      }
+      acc.events++;
+      acc.last = when;
+      acc.page = e.page;
+      e.flags.forEach(f => { acc.flags[f.text.replace(/^\d+ /, 'Several ')] = f.level; });
+    });
+
+    actAccounts = Object.values(byAccount).map(a => ({
+      ...a,
+      flagged: Object.values(a.flags).includes('danger'),
+    })).sort((a, b) => (b.flagged - a.flagged) || (b.last - a.last));
+  }
+
+  function renderActivityRow(e) {
+    const when = e.at.toDate();
+    const flagged = e.flags && e.flags.length > 0;
+    return `
+      <div class="act-row${e.flags.some(f => f.level === 'danger') ? ' flagged' : ''}">
+        <div class="act-row-top">
+          <div class="act-event">${esc(EVENT_LABELS[e.event] || e.event)}</div>
+          <div class="act-time">${fmtTime(when)}</div>
+        </div>
+        <div class="act-row-sub">${esc(e.email)} · ${esc(e.device)} · ${e.page === 'management' ? 'Management' : 'Ratebook'}</div>
+        ${flagged ? `<div class="act-flags">${e.flags.map(f => `<span class="act-flag${f.level === 'warn' ? ' warn' : ''}">${esc(f.text)}</span>`).join('')}</div>` : ''}
+      </div>`;
+  }
+
+  function renderActivity() {
+    const container = document.getElementById('activityContainer');
+    ['Flagged', 'Accounts', 'All'].forEach(n => document.getElementById(`actChip${n}`).classList.toggle('active', actView === n.toLowerCase()));
+
+    if (actEntries.length === 0) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">🔐</div>No login activity yet.</div>`;
+      return;
+    }
+
+    if (actView === 'flagged') {
+      const rows = actEntries.filter(e => e.flags.length > 0);
+      container.innerHTML = rows.length
+        ? rows.map(renderActivityRow).join('')
+        : `<div class="empty-state"><div class="empty-icon">✅</div>Nothing flagged.</div>`;
+      return;
+    }
+
+    if (actView === 'accounts') {
+      container.innerHTML = actAccounts.map(a => {
+        const devices = Object.values(a.devices).sort((x, y) => y.last - x.last);
+        const flagNames = Object.entries(a.flags);
+        return `
+          <div class="act-account${a.flagged ? ' flagged' : ''}">
+            <div class="act-account-top">
+              <div>
+                <div class="act-email">${esc(a.email)}</div>
+                <div class="act-meta">Last seen ${fmtTime(a.last)} · ${a.events} event${a.events !== 1 ? 's' : ''} · ${a.page === 'management' ? 'Management' : 'Ratebook'}</div>
+              </div>
+            </div>
+            <div class="act-devices">
+              ${devices.length} device${devices.length !== 1 ? 's' : ''}:<br>
+              ${devices.map(d => `${esc(d.label)} <span style="color:var(--muted)">(last ${fmtTime(d.last)})</span>`).join('<br>')}
+            </div>
+            ${flagNames.length ? `<div class="act-flags">${flagNames.map(([t, lvl]) => `<span class="act-flag${lvl === 'warn' ? ' warn' : ''}">${esc(t)}</span>`).join('')}</div>` : ''}
+          </div>`;
+      }).join('');
+      return;
+    }
+
+    container.innerHTML = actEntries.map(renderActivityRow).join('');
+  }
+
+  window.actSetView = function(view) {
+    actView = view;
+    renderActivity();
+  };
+
+  window.loadActivity = async function() {
+    const container = document.getElementById('activityContainer');
+    container.innerHTML = '<div class="loading-bar"></div>';
+    try {
+      const snap = await getDocs(query(collection(db, 'login_log'), orderBy('at', 'desc'), limit(500)));
+      actEntries = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(e => e.at && e.at.toDate);
+      actLoaded = true;
+      analyseActivity();
+      renderActivity();
+    } catch (e) {
+      console.error('Could not load activity:', e);
+      container.innerHTML = e.code === 'permission-denied'
+        ? `<div class="empty-state"><div class="empty-icon">🔒</div>The Firestore rules don't let this account read the activity log yet.</div>`
+        : `<div class="empty-state"><div class="empty-icon">⚠️</div>Could not load activity. Tap Refresh to try again.</div>`;
+    }
+  };
+
+  window.showToast = function(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.className = 'toast', 2800);
+  };
+</script>
+<!-- Install Banner -->
+<div class="install-banner" id="installBanner">
+  <div class="install-banner-text">
+    <strong>Add to Home Screen</strong>
+    Use this as an app on your phone
+  </div>
+  <button class="btn-install" id="installBtn">Install</button>
+  <button class="btn-install-dismiss" onclick="document.getElementById('installBanner').classList.remove('show')">✕</button>
+</div>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').then(reg => {
+        console.log('SW registered');
+      }).catch(err => console.log('SW failed:', err));
+    });
+  }
+</script>
+</body>
+</html>
