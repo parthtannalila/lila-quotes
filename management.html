@@ -975,9 +975,282 @@
     padding: 12px 0 6px;
   }
 
+  /* ── Boot splash ── */
+  .boot {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* ── Login screen ── */
+  .auth-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 20px;
+    background: var(--charcoal);
+  }
+
+  .auth-card {
+    width: 100%;
+    max-width: 360px;
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 28px 22px 22px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+  }
+
+  .auth-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--orange);
+  }
+
+  .auth-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 4px 0 22px;
+  }
+
+  .auth-card label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .auth-card input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px; /* stops iPhone Safari zooming on focus */
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    margin-bottom: 14px;
+  }
+
+  .auth-card input:focus { border-color: var(--orange); background: #fff; }
+
+  .auth-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  .auth-btn:disabled { background: var(--muted); cursor: not-allowed; }
+
+  .auth-link {
+    display: block;
+    margin: 14px auto 0;
+    background: none;
+    border: none;
+    color: var(--charcoal-light);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .auth-error, .auth-info {
+    display: none;
+    font-size: 13px;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+
+  .auth-error { color: var(--danger); background: rgba(217,79,79,0.08); }
+  .auth-info { color: var(--success); background: rgba(45,158,107,0.1); }
+
+  .account-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* ── Login activity tab ── */
+  .act-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .act-refresh {
+    padding: 6px 12px;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--charcoal-light);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .act-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .act-section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin: 18px 0 8px;
+  }
+
+  .act-account {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+
+  .act-account.flagged { border-color: var(--danger); background: rgba(217,79,79,0.03); }
+
+  .act-account-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .act-email {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--charcoal);
+    word-break: break-all;
+  }
+
+  .act-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .act-devices {
+    font-size: 12px;
+    color: var(--charcoal-light);
+    margin-top: 6px;
+    line-height: 1.6;
+  }
+
+  .act-flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+  }
+
+  .act-flag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(217,79,79,0.1);
+    color: var(--danger);
+  }
+
+  .act-flag.warn { background: rgba(200,125,30,0.12); color: var(--pending); }
+
+  .act-row {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+
+  .act-row.flagged { border-left: 3px solid var(--danger); }
+
+  .act-row-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .act-event {
+    font-weight: 600;
+    color: var(--charcoal);
+  }
+
+  .act-time {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .act-row-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+    word-break: break-all;
+  }
+
 </style>
 </head>
 <body>
+
+<!-- Shown for a moment while Firebase checks if this device is already signed in -->
+<div id="boot" class="boot">Loading...</div>
+
+<!-- Login screen -->
+<div id="auth-screen" class="auth-screen" style="display:none">
+  <div class="auth-card">
+    <div class="auth-logo">Lila Management</div>
+    <div class="auth-sub">Sign in with the management account</div>
+    <div id="authError" class="auth-error"></div>
+    <div id="authInfo" class="auth-info"></div>
+    <form id="loginForm" novalidate>
+      <label for="loginEmail">Email</label>
+      <input type="email" id="loginEmail" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <label for="loginPassword">Password</label>
+      <input type="password" id="loginPassword" autocomplete="current-password">
+      <button type="submit" class="auth-btn" id="loginBtn">Sign in</button>
+    </form>
+    <button type="button" class="auth-link" id="forgotBtn">Forgot password?</button>
+  </div>
+</div>
+
+<!-- The management portal itself, only shown once signed in -->
+<div id="app" style="display:none">
 
 <header>
   <div class="logo">Lila Quotes · Management</div>
@@ -986,6 +1259,7 @@
       🔔<span class="notif-dot" id="notifDot"></span>
     </button>
     <div class="mgmt-badge">Management</div>
+    <button class="account-btn" id="accountBtn" title="Account">?</button>
   </div>
 </header>
 
@@ -1024,6 +1298,7 @@
   </button>
   <button class="tab" onclick="switchTab('all')">All Requests</button>
   <button class="tab" onclick="switchTab('ratebook')">📊 Ratebook</button>
+  <button class="tab" onclick="switchTab('activity')">🔐 Activity</button>
 </div>
 
 <main>
@@ -1169,14 +1444,32 @@
     <div class="filter-bar" id="allSpFilterBar"></div>
     <div id="allContainer"><div class="loading-bar"></div></div>
   </div>
+
+  <!-- Login activity tab -->
+  <div class="tab-content" id="tab-activity">
+    <div class="act-toolbar">
+      <div class="filter-bar" id="actFilterBar" style="margin:0;flex:1">
+        <div class="filter-chip active" id="actChipFlagged" onclick="actSetView('flagged')">Flagged</div>
+        <div class="filter-chip" id="actChipAccounts" onclick="actSetView('accounts')">By account</div>
+        <div class="filter-chip" id="actChipAll" onclick="actSetView('all')">All activity</div>
+      </div>
+      <button class="act-refresh" onclick="loadActivity()">↻ Refresh</button>
+    </div>
+    <div class="act-note" id="actNote">Shows the most recent 500 logins and page opens.</div>
+    <div id="activityContainer"><div class="loading-bar"></div></div>
+  </div>
 </main>
+
+</div><!-- /app -->
 
 <div class="toast" id="toast"></div>
 
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
-  import { getFirestore, collection, doc, updateDoc, setDoc, getDoc, getDocs, query, orderBy, onSnapshot, serverTimestamp }
+  import { getFirestore, collection, doc, updateDoc, setDoc, getDoc, getDocs, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp }
     from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+  import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail }
+    from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
   import { getStorage, ref, uploadBytesResumable, getDownloadURL }
     from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
 
@@ -1192,6 +1485,210 @@
 
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  // ════════════════════════════════════════════
+  // Management access
+  // ════════════════════════════════════════════
+
+  // Emails allowed into this page. Keep this list identical to the management
+  // list in the Firestore rules. The rules are what actually protect the data;
+  // this list just turns non-management accounts away at the door.
+  // All lowercase.
+  const MANAGEMENT_EMAILS = [
+    'parth.tanna@lilapolymers.com',
+    'jrt@lilapolymers.com',
+    'devesh.magia@lilapolymers.com',
+    'sumika.patil@lilapolymers.com',
+  ];
+
+  function isManagement(user) {
+    if (MANAGEMENT_EMAILS.length === 0) return true;
+    return MANAGEMENT_EMAILS.includes((user.email || '').toLowerCase());
+  }
+
+  // ════════════════════════════════════════════
+  // Device info (for the activity log)
+  // ════════════════════════════════════════════
+
+  function getDeviceId() {
+    let id = null;
+    try { id = localStorage.getItem('lilaDeviceId'); } catch (e) {}
+    if (!id) {
+      id = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      try { localStorage.setItem('lilaDeviceId', id); } catch (e) {}
+    }
+    return id;
+  }
+
+  function describeDevice() {
+    const ua = navigator.userAgent || '';
+    let os = 'Unknown device';
+    if (/iPhone/.test(ua)) os = 'iPhone';
+    else if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) os = 'iPad';
+    else if (/Android/.test(ua)) os = /Mobile/.test(ua) ? 'Android phone' : 'Android tablet';
+    else if (/Macintosh/.test(ua)) os = 'Mac';
+    else if (/Windows/.test(ua)) os = 'Windows PC';
+    else if (/Linux/.test(ua)) os = 'Linux PC';
+
+    let browser = 'Browser';
+    if (/Edg/.test(ua)) browser = 'Edge';
+    else if (/SamsungBrowser/.test(ua)) browser = 'Samsung Internet';
+    else if (/CriOS/.test(ua)) browser = 'Chrome';
+    else if (/FxiOS|Firefox/.test(ua)) browser = 'Firefox';
+    else if (/Chrome/.test(ua)) browser = 'Chrome';
+    else if (/Safari/.test(ua)) browser = 'Safari';
+
+    const standalone = window.navigator.standalone === true ||
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+
+    return { label: `${os} · ${browser}${standalone ? ' (home screen)' : ''}`, os, browser, standalone, ua };
+  }
+
+  const DEVICE_ID = getDeviceId();
+  const DEVICE = describeDevice();
+
+  // Management logins are logged too, but there is no one-device rule here,
+  // because three people share the management account.
+  async function logEvent(user, event) {
+    try {
+      await addDoc(collection(db, 'login_log'), {
+        uid: user.uid,
+        email: user.email || '',
+        event,
+        page: 'management',
+        deviceId: DEVICE_ID,
+        device: DEVICE.label,
+        os: DEVICE.os,
+        browser: DEVICE.browser,
+        standalone: DEVICE.standalone,
+        userAgent: DEVICE.ua,
+        at: serverTimestamp()
+      });
+    } catch (e) {
+      console.error('Could not write login log:', e);
+    }
+  }
+
+  // ════════════════════════════════════════════
+  // Screens and sign-in
+  // ════════════════════════════════════════════
+
+  let freshLogin = false;
+  let unsubQuotes = null;
+
+  function showLogin() {
+    document.getElementById('boot').style.display = 'none';
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('auth-screen').style.display = 'flex';
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = false;
+    btn.textContent = 'Sign in';
+  }
+
+  function showApp(user) {
+    document.getElementById('boot').style.display = 'none';
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('accountBtn').textContent = (user.email || '?').trim().charAt(0).toUpperCase();
+  }
+
+  function showAuthError(msg) {
+    const el = document.getElementById('authError');
+    el.textContent = msg;
+    el.style.display = msg ? 'block' : 'none';
+    if (msg) document.getElementById('authInfo').style.display = 'none';
+  }
+
+  function showAuthInfo(msg) {
+    const el = document.getElementById('authInfo');
+    el.textContent = msg;
+    el.style.display = msg ? 'block' : 'none';
+    if (msg) document.getElementById('authError').style.display = 'none';
+  }
+
+  function friendlyAuthError(e) {
+    const code = e && e.code ? e.code : '';
+    if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-login-credentials'].includes(code))
+      return 'Email or password is incorrect.';
+    if (code === 'auth/user-disabled') return 'This account has been switched off.';
+    if (code === 'auth/too-many-requests') return 'Too many attempts. Wait a few minutes and try again.';
+    if (code === 'auth/network-request-failed') return 'No internet connection. Check your network and try again.';
+    if (code === 'auth/invalid-email') return 'Enter a valid email address.';
+    return 'Could not sign in. Please try again.';
+  }
+
+  function stopListeners() {
+    if (unsubQuotes) { unsubQuotes(); unsubQuotes = null; }
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    if (!email || !password) { showAuthError('Enter your email and password.'); return; }
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true;
+    btn.textContent = 'Signing in...';
+    showAuthError('');
+    showAuthInfo('');
+    freshLogin = true;
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      document.getElementById('loginPassword').value = '';
+    } catch (e) {
+      freshLogin = false;
+      console.error(e);
+      showAuthError(friendlyAuthError(e));
+      btn.disabled = false;
+      btn.textContent = 'Sign in';
+    }
+  });
+
+  document.getElementById('forgotBtn').addEventListener('click', async () => {
+    const email = document.getElementById('loginEmail').value.trim();
+    if (!email) { showAuthError('Type your email above first, then tap "Forgot password?" again.'); return; }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      showAuthInfo('If this email has an account, a reset link is on its way. Check your junk folder too.');
+    } catch (e) {
+      console.error(e);
+      showAuthError(e.code === 'auth/invalid-email' ? 'Enter a valid email address.' : 'Could not send the reset email. Try again in a minute.');
+    }
+  });
+
+  document.getElementById('accountBtn').addEventListener('click', async () => {
+    const user = auth.currentUser;
+    if (!user) return;
+    if (!confirm(`Signed in as ${user.email}\n\nSign out?`)) return;
+    await logEvent(user, 'logout');
+    stopListeners();
+    await signOut(auth);
+    showAuthInfo('You have signed out.');
+  });
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      stopListeners();
+      showLogin();
+      return;
+    }
+    if (!isManagement(user)) {
+      await logEvent(user, 'denied');
+      await signOut(auth);
+      showLogin();
+      showAuthError('This account does not have management access.');
+      return;
+    }
+    const event = freshLogin ? 'login' : 'open';
+    freshLogin = false;
+    logEvent(user, event);
+    showApp(user);
+    startQuotes();
+    loadGrades();
+  });
 
   // ── State ──
   let allQuotes = [];
@@ -1215,10 +1712,11 @@
       document.getElementById('rb-active-save-bar').style.display = 'none';
     }
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    const tabIndex = ['pending','all','ratebook'].indexOf(tab);
+    const tabIndex = ['pending','all','ratebook','activity'].indexOf(tab);
     if (tabIndex >= 0) document.querySelectorAll('.tab')[tabIndex].classList.add('active');
     document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
     document.getElementById(`tab-${tab}`).classList.add('active');
+    if (tab === 'activity' && !actLoaded) loadActivity();
     if (tab === 'ratebook') {
       const activeSubTab = document.getElementById('rbnav-active').classList.contains('active') ? 'active' :
                            document.getElementById('rbnav-rates').classList.contains('active') ? 'rates' : 'grades';
@@ -1249,10 +1747,18 @@
     renderAll();
   };
 
-  // ── Live listener ──
-  const q = query(collection(db, 'quotes'), orderBy('submittedAt', 'desc'));
+  // ── Live listener (started only after sign-in) ──
+  function startQuotes() {
+    if (unsubQuotes) unsubQuotes();
+    isFirstLoad = true;
+    const q = query(collection(db, 'quotes'), orderBy('submittedAt', 'desc'));
+    unsubQuotes = onSnapshot(q, onQuotesSnapshot, (err) => {
+      console.error('Could not load quotes:', err);
+      showToast('Could not load quotes', 'error');
+    });
+  }
 
-  onSnapshot(q, (snapshot) => {
+  function onQuotesSnapshot(snapshot) {
     const newCount = snapshot.docs.filter(d => d.data().status === 'pending').length;
 
     if (!isFirstLoad) {
@@ -1272,7 +1778,7 @@
     buildAllSpFilters();
     renderPending();
     renderAll();
-  });
+  }
 
   function updateStats() {
     const pending = allQuotes.filter(q => q.status === 'pending' || q.status === 'counter_pending').length;
@@ -1699,7 +2205,7 @@
     }
   }
 
-  loadGrades();
+  // loadGrades() now runs after sign-in (see onAuthStateChanged)
 
   // ── Build RB_CATALOGUE from Firestore data ──
   function buildRbCatalogue() {
@@ -2196,6 +2702,164 @@
       // Fallback — show in alert for manual copy
       prompt('Copy this summary:', msg);
     });
+  };
+
+  // ════════════════════════════════════════════
+  // Login activity tab
+  // ════════════════════════════════════════════
+
+  let actLoaded = false;
+  let actEntries = [];   // newest first
+  let actAccounts = [];  // per-account summaries
+  let actView = 'flagged';
+
+  // Log entries are written by SP devices, so treat every field as untrusted text
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  }
+
+  const EVENT_LABELS = {
+    login: 'Signed in',
+    open: 'Opened page',
+    logout: 'Signed out',
+    kicked: 'Signed out: account used on another device',
+    blocked: 'Blocked: account had moved to another device',
+    denied: 'Tried to open the management page',
+  };
+
+  function istHour(d) {
+    return parseInt(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Asia/Kolkata' }).format(d), 10);
+  }
+
+  function fmtTime(d) {
+    return d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+
+  // Works out flags for every entry and builds a summary per account
+  function analyseActivity() {
+    const ascending = [...actEntries].reverse();
+    const byAccount = {};
+
+    ascending.forEach(e => {
+      const key = e.email || e.uid || 'unknown';
+      if (!byAccount[key]) byAccount[key] = { email: key, devices: {}, history: [], events: 0, last: null, flags: {} };
+      const acc = byAccount[key];
+      const when = e.at.toDate();
+      e.flags = [];
+
+      // Device-based flags only apply to the SP ratebook. The management
+      // account is shared by three people, so several devices is normal there.
+      if (e.page === 'ratebook') {
+        if (e.deviceId && !acc.devices[e.deviceId] && Object.keys(acc.devices).length > 0) {
+          e.flags.push({ text: 'New device', level: 'danger' });
+        }
+        const dayAgo = when.getTime() - 24 * 60 * 60 * 1000;
+        const recent = new Set(acc.history.filter(h => h.t >= dayAgo).map(h => h.deviceId));
+        if (e.deviceId) recent.add(e.deviceId);
+        if (recent.size > 1) e.flags.push({ text: `${recent.size} devices in 24h`, level: 'warn' });
+      }
+
+      if (e.event === 'kicked') e.flags.push({ text: 'Kicked out by another device', level: 'danger' });
+      if (e.event === 'blocked') e.flags.push({ text: 'Old device tried to reopen', level: 'danger' });
+      if (e.event === 'denied') e.flags.push({ text: 'Tried management page', level: 'danger' });
+
+      const h = istHour(when);
+      if (h >= 23 || h < 6) e.flags.push({ text: 'Odd hours', level: 'warn' });
+
+      if (e.deviceId) {
+        if (!acc.devices[e.deviceId]) acc.devices[e.deviceId] = { label: e.device || 'Unknown device', last: when, count: 0 };
+        acc.devices[e.deviceId].last = when;
+        acc.devices[e.deviceId].count++;
+        acc.history.push({ t: when.getTime(), deviceId: e.deviceId });
+      }
+      acc.events++;
+      acc.last = when;
+      acc.page = e.page;
+      e.flags.forEach(f => { acc.flags[f.text.replace(/^\d+ /, 'Several ')] = f.level; });
+    });
+
+    actAccounts = Object.values(byAccount).map(a => ({
+      ...a,
+      flagged: Object.values(a.flags).includes('danger'),
+    })).sort((a, b) => (b.flagged - a.flagged) || (b.last - a.last));
+  }
+
+  function renderActivityRow(e) {
+    const when = e.at.toDate();
+    const flagged = e.flags && e.flags.length > 0;
+    return `
+      <div class="act-row${e.flags.some(f => f.level === 'danger') ? ' flagged' : ''}">
+        <div class="act-row-top">
+          <div class="act-event">${esc(EVENT_LABELS[e.event] || e.event)}</div>
+          <div class="act-time">${fmtTime(when)}</div>
+        </div>
+        <div class="act-row-sub">${esc(e.email)} · ${esc(e.device)} · ${e.page === 'management' ? 'Management' : 'Ratebook'}</div>
+        ${flagged ? `<div class="act-flags">${e.flags.map(f => `<span class="act-flag${f.level === 'warn' ? ' warn' : ''}">${esc(f.text)}</span>`).join('')}</div>` : ''}
+      </div>`;
+  }
+
+  function renderActivity() {
+    const container = document.getElementById('activityContainer');
+    ['Flagged', 'Accounts', 'All'].forEach(n => document.getElementById(`actChip${n}`).classList.toggle('active', actView === n.toLowerCase()));
+
+    if (actEntries.length === 0) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">🔐</div>No login activity yet.</div>`;
+      return;
+    }
+
+    if (actView === 'flagged') {
+      const rows = actEntries.filter(e => e.flags.length > 0);
+      container.innerHTML = rows.length
+        ? rows.map(renderActivityRow).join('')
+        : `<div class="empty-state"><div class="empty-icon">✅</div>Nothing flagged.</div>`;
+      return;
+    }
+
+    if (actView === 'accounts') {
+      container.innerHTML = actAccounts.map(a => {
+        const devices = Object.values(a.devices).sort((x, y) => y.last - x.last);
+        const flagNames = Object.entries(a.flags);
+        return `
+          <div class="act-account${a.flagged ? ' flagged' : ''}">
+            <div class="act-account-top">
+              <div>
+                <div class="act-email">${esc(a.email)}</div>
+                <div class="act-meta">Last seen ${fmtTime(a.last)} · ${a.events} event${a.events !== 1 ? 's' : ''} · ${a.page === 'management' ? 'Management' : 'Ratebook'}</div>
+              </div>
+            </div>
+            <div class="act-devices">
+              ${devices.length} device${devices.length !== 1 ? 's' : ''}:<br>
+              ${devices.map(d => `${esc(d.label)} <span style="color:var(--muted)">(last ${fmtTime(d.last)})</span>`).join('<br>')}
+            </div>
+            ${flagNames.length ? `<div class="act-flags">${flagNames.map(([t, lvl]) => `<span class="act-flag${lvl === 'warn' ? ' warn' : ''}">${esc(t)}</span>`).join('')}</div>` : ''}
+          </div>`;
+      }).join('');
+      return;
+    }
+
+    container.innerHTML = actEntries.map(renderActivityRow).join('');
+  }
+
+  window.actSetView = function(view) {
+    actView = view;
+    renderActivity();
+  };
+
+  window.loadActivity = async function() {
+    const container = document.getElementById('activityContainer');
+    container.innerHTML = '<div class="loading-bar"></div>';
+    try {
+      const snap = await getDocs(query(collection(db, 'login_log'), orderBy('at', 'desc'), limit(500)));
+      actEntries = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(e => e.at && e.at.toDate);
+      actLoaded = true;
+      analyseActivity();
+      renderActivity();
+    } catch (e) {
+      console.error('Could not load activity:', e);
+      container.innerHTML = e.code === 'permission-denied'
+        ? `<div class="empty-state"><div class="empty-icon">🔒</div>The Firestore rules don't let this account read the activity log yet.</div>`
+        : `<div class="empty-state"><div class="empty-icon">⚠️</div>Could not load activity. Tap Refresh to try again.</div>`;
+    }
   };
 
   window.showToast = function(msg, type = '') {
