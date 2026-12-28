@@ -476,9 +476,165 @@ main {
   color: var(--muted);
   font-size: 14px;
 }
+
+/* ── Boot splash ── */
+.boot {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Syne', sans-serif;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ── Login screen ── */
+.auth-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  background: var(--charcoal);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 28px 22px 22px;
+  box-shadow: var(--shadow-md);
+}
+
+.auth-logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--orange);
+}
+
+.auth-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 4px 0 22px;
+}
+
+.auth-card label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.auth-card input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px; /* 16px stops iPhone Safari zooming in on focus */
+  background: var(--bg);
+  color: var(--text);
+  outline: none;
+  margin-bottom: 14px;
+  transition: border-color 0.2s;
+}
+
+.auth-card input:focus { border-color: var(--orange); background: #fff; }
+
+.auth-btn {
+  width: 100%;
+  padding: 13px;
+  background: var(--orange);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 4px;
+}
+
+.auth-btn:disabled { background: var(--muted); cursor: not-allowed; }
+
+.auth-link {
+  display: block;
+  margin: 14px auto 0;
+  background: none;
+  border: none;
+  color: var(--charcoal-light);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.auth-error {
+  display: none;
+  font-size: 13px;
+  color: #d94f4f;
+  background: rgba(217,79,79,0.08);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.auth-info {
+  display: none;
+  font-size: 13px;
+  color: var(--success);
+  background: var(--success-dim);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+/* ── Account button in header ── */
+.account-btn {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
 </style>
 </head>
 <body>
+
+<!-- Shown for a moment while Firebase checks if this phone is already signed in -->
+<div id="boot" class="boot">Loading...</div>
+
+<!-- Login screen -->
+<div id="auth-screen" class="auth-screen" style="display:none">
+  <div class="auth-card">
+    <div class="auth-logo">LILA Ratebook</div>
+    <div class="auth-sub">Sign in to see today's rates</div>
+    <div id="authError" class="auth-error"></div>
+    <div id="authInfo" class="auth-info"></div>
+    <form id="loginForm" novalidate>
+      <label for="loginEmail">Email</label>
+      <input type="email" id="loginEmail" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <label for="loginPassword">Password</label>
+      <input type="password" id="loginPassword" autocomplete="current-password">
+      <button type="submit" class="auth-btn" id="loginBtn">Sign in</button>
+    </form>
+    <button type="button" class="auth-link" id="forgotBtn">Forgot password?</button>
+  </div>
+</div>
+
+<!-- The ratebook itself, only shown once signed in -->
+<div id="app" style="display:none">
 
 <header>
   <div class="logo">LILA Ratebook</div>
@@ -486,6 +642,7 @@ main {
     <span class="search-icon">🔍</span>
     <input type="text" id="searchInput" placeholder="Search grades..." autocomplete="off" autocorrect="off" spellcheck="false">
   </div>
+  <button class="account-btn" id="accountBtn" title="Account">?</button>
 </header>
 
 <div class="tabs">
@@ -510,16 +667,314 @@ main {
   <main id="catalogueContent"></main>
 </div>
 
+</div><!-- /app -->
+
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getFirestore, collection, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import { getFirestore, collection, onSnapshot, doc, setDoc, getDoc, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 
+// Same config as management.html (the live ratebook used a different API key)
 const app = initializeApp({
-  apiKey: "AIzaSyBFsRqfxNNBNDGoTEeGPbxNJLBqpbKBqJg",
+  apiKey: "AIzaSyBwH3zGwfuMDHLvaZxug2uWVU35O8a9FQw",
   authDomain: "lila-quotes.firebaseapp.com",
   projectId: "lila-quotes",
+  storageBucket: "lila-quotes.firebasestorage.app",
+  messagingSenderId: "133968291740",
+  appId: "1:133968291740:web:1abb72d1c129ea655d8a59"
 });
 const db = getFirestore(app);
+const auth = getAuth(app);
+
+const PAGE_NAME = 'ratebook';
+
+// ════════════════════════════════════════════
+// Device identity
+// ════════════════════════════════════════════
+
+// A random tag saved on this phone/browser the first time it opens the page.
+// Clearing browser data, or iPhone Safari wiping storage after ~7 days unused,
+// creates a new tag, so a "new device" is a prompt to check, not proof of sharing.
+function getDeviceId() {
+  let id = null;
+  try { id = localStorage.getItem('lilaDeviceId'); } catch (e) {}
+  if (!id) {
+    id = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    try { localStorage.setItem('lilaDeviceId', id); } catch (e) {}
+  }
+  return id;
+}
+
+function describeDevice() {
+  const ua = navigator.userAgent || '';
+  let os = 'Unknown device';
+  if (/iPhone/.test(ua)) os = 'iPhone';
+  else if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) os = 'iPad';
+  else if (/Android/.test(ua)) os = /Mobile/.test(ua) ? 'Android phone' : 'Android tablet';
+  else if (/Macintosh/.test(ua)) os = 'Mac';
+  else if (/Windows/.test(ua)) os = 'Windows PC';
+  else if (/Linux/.test(ua)) os = 'Linux PC';
+
+  let browser = 'Browser';
+  if (/Edg/.test(ua)) browser = 'Edge';
+  else if (/SamsungBrowser/.test(ua)) browser = 'Samsung Internet';
+  else if (/CriOS/.test(ua)) browser = 'Chrome';
+  else if (/FxiOS|Firefox/.test(ua)) browser = 'Firefox';
+  else if (/Chrome/.test(ua)) browser = 'Chrome';
+  else if (/Safari/.test(ua)) browser = 'Safari';
+
+  const standalone = window.navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+
+  return {
+    label: `${os} · ${browser}${standalone ? ' (home screen)' : ''}`,
+    os, browser, standalone, ua
+  };
+}
+
+const DEVICE_ID = getDeviceId();
+const DEVICE = describeDevice();
+
+// ════════════════════════════════════════════
+// Login activity log
+// ════════════════════════════════════════════
+
+// Events: login, open, logout, kicked (signed out because another device logged in),
+// blocked (an old device tried to reopen after being replaced)
+async function logEvent(user, event) {
+  try {
+    await addDoc(collection(db, 'login_log'), {
+      uid: user.uid,
+      email: user.email || '',
+      event,
+      page: PAGE_NAME,
+      deviceId: DEVICE_ID,
+      device: DEVICE.label,
+      os: DEVICE.os,
+      browser: DEVICE.browser,
+      standalone: DEVICE.standalone,
+      userAgent: DEVICE.ua,
+      at: serverTimestamp()
+    });
+  } catch (e) {
+    console.error('Could not write login log:', e);
+  }
+}
+
+// ════════════════════════════════════════════
+// One device at a time
+// ════════════════════════════════════════════
+
+// sessions/{uid} holds the device that is currently allowed to use the account.
+// A fresh sign-in claims it. Any other device watching it gets signed out.
+let freshLogin = false;
+let unsubSession = null;
+let unsubGrades = null;
+let signingOut = false;
+
+async function claimSession(user) {
+  await setDoc(doc(db, 'sessions', user.uid), {
+    uid: user.uid,
+    email: user.email || '',
+    deviceId: DEVICE_ID,
+    device: DEVICE.label,
+    claimedAt: serverTimestamp()
+  });
+}
+
+// Returns true if this device may continue, false if it was replaced
+async function checkSession(user) {
+  const isFresh = freshLogin;
+  freshLogin = false;
+  const ref = doc(db, 'sessions', user.uid);
+
+  if (isFresh) {
+    await claimSession(user);
+    await logEvent(user, 'login');
+    return true;
+  }
+
+  const snap = await getDoc(ref);
+  if (!snap.exists()) {
+    // No active device recorded yet, so this one takes it
+    await claimSession(user);
+    await logEvent(user, 'open');
+    return true;
+  }
+  if (snap.data().deviceId !== DEVICE_ID) {
+    await logEvent(user, 'blocked');
+    return false;
+  }
+  await logEvent(user, 'open');
+  return true;
+}
+
+function watchSession(user) {
+  if (unsubSession) unsubSession();
+  unsubSession = onSnapshot(doc(db, 'sessions', user.uid), async (snap) => {
+    if (signingOut) return;
+    if (snap.exists() && snap.data().deviceId !== DEVICE_ID) {
+      await logEvent(user, 'kicked');
+      await forceSignOut('Your account was signed in on another device, so you have been signed out here. If this wasn\'t you, tell management.');
+    }
+  }, (err) => console.error('Session watch failed:', err));
+}
+
+function stopListeners() {
+  if (unsubSession) { unsubSession(); unsubSession = null; }
+  if (unsubGrades) { unsubGrades(); unsubGrades = null; }
+}
+
+async function forceSignOut(message) {
+  signingOut = true;
+  stopListeners();
+  clearData();
+  try { await signOut(auth); } catch (e) {}
+  signingOut = false;
+  showLogin();
+  showAuthInfo(message);
+}
+
+// ════════════════════════════════════════════
+// Screens
+// ════════════════════════════════════════════
+
+function showLogin() {
+  document.getElementById('boot').style.display = 'none';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = false;
+  btn.textContent = 'Sign in';
+}
+
+function showApp(user) {
+  document.getElementById('boot').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  const initial = (user.email || '?').trim().charAt(0).toUpperCase();
+  document.getElementById('accountBtn').textContent = initial;
+}
+
+function showAuthError(msg) {
+  const el = document.getElementById('authError');
+  el.textContent = msg;
+  el.style.display = msg ? 'block' : 'none';
+  if (msg) document.getElementById('authInfo').style.display = 'none';
+}
+
+function showAuthInfo(msg) {
+  const el = document.getElementById('authInfo');
+  el.textContent = msg;
+  el.style.display = msg ? 'block' : 'none';
+  if (msg) document.getElementById('authError').style.display = 'none';
+}
+
+function friendlyAuthError(e) {
+  const code = e && e.code ? e.code : '';
+  if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-login-credentials'].includes(code))
+    return 'Email or password is incorrect.';
+  if (code === 'auth/user-disabled') return 'This account has been switched off. Please contact management.';
+  if (code === 'auth/too-many-requests') return 'Too many attempts. Wait a few minutes and try again.';
+  if (code === 'auth/network-request-failed') return 'No internet connection. Check your network and try again.';
+  if (code === 'auth/invalid-email') return 'Enter a valid email address.';
+  return 'Could not sign in. Please try again.';
+}
+
+function clearData() {
+  ratesMap = {};
+  CATALOGUE = [];
+  document.getElementById('ratebook-content').innerHTML = '<div class="loading">Loading rates...</div>';
+  document.getElementById('catalogueContent').innerHTML = '';
+  document.getElementById('filterBar').innerHTML = '';
+}
+
+// ════════════════════════════════════════════
+// Login form, forgot password, sign out
+// ════════════════════════════════════════════
+
+document.getElementById('loginForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  if (!email || !password) { showAuthError('Enter your email and password.'); return; }
+
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true;
+  btn.textContent = 'Signing in...';
+  showAuthError('');
+  showAuthInfo('');
+
+  freshLogin = true;
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    document.getElementById('loginPassword').value = '';
+  } catch (e) {
+    freshLogin = false;
+    console.error(e);
+    showAuthError(friendlyAuthError(e));
+    btn.disabled = false;
+    btn.textContent = 'Sign in';
+  }
+});
+
+document.getElementById('forgotBtn').addEventListener('click', async () => {
+  const email = document.getElementById('loginEmail').value.trim();
+  if (!email) { showAuthError('Type your email above first, then tap "Forgot password?" again.'); return; }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showAuthInfo('If this email has an account, a reset link is on its way. Check your spam folder too.');
+  } catch (e) {
+    console.error(e);
+    if (e.code === 'auth/invalid-email') showAuthError('Enter a valid email address.');
+    else showAuthError('Could not send the reset email. Try again in a minute.');
+  }
+});
+
+document.getElementById('accountBtn').addEventListener('click', async () => {
+  const user = auth.currentUser;
+  if (!user) return;
+  if (!confirm(`Signed in as ${user.email}\n\nSign out?`)) return;
+  signingOut = true;
+  await logEvent(user, 'logout');
+  stopListeners();
+  clearData();
+  await signOut(auth);
+  signingOut = false;
+  showAuthInfo('You have signed out.');
+});
+
+// ════════════════════════════════════════════
+// Auth state: decides what the page shows
+// ════════════════════════════════════════════
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    stopListeners();
+    showLogin();
+    return;
+  }
+
+  let allowed = true;
+  try {
+    allowed = await checkSession(user);
+  } catch (e) {
+    // If the session check itself fails (e.g. network), let them in.
+    // The Firestore rules are what actually protect the data.
+    console.error('Session check failed:', e);
+  }
+
+  if (!allowed) {
+    await forceSignOut('This account is now being used on another device, so this one was signed out. Sign in again to use it here.');
+    return;
+  }
+
+  showApp(user);
+  watchSession(user);
+  startGrades();
+});
 
 
 // ── State ──
@@ -548,15 +1003,22 @@ function buildCatalogue() {
   buildFilterChips();
 }
 
-// ── Firestore listener ──
-onSnapshot(collection(db, 'grades'), (snap) => {
-  ratesMap = {};
-  snap.forEach(doc => {
-    ratesMap[doc.id] = doc.data();
+// ── Firestore listener (started only after sign-in) ──
+function startGrades() {
+  if (unsubGrades) unsubGrades();
+  unsubGrades = onSnapshot(collection(db, 'grades'), (snap) => {
+    ratesMap = {};
+    snap.forEach(d => {
+      ratesMap[d.id] = d.data();
+    });
+    buildCatalogue();
+    renderCurrentView();
+  }, (err) => {
+    console.error('Could not load grades:', err);
+    document.getElementById('ratebook-content').innerHTML =
+      '<div class="no-rates-msg">Could not load rates.<br><span style="font-size:12px;margin-top:6px;display:block">Check your connection, or sign out and sign in again.</span></div>';
   });
-  buildCatalogue();
-  renderCurrentView();
-});
+}
 
 // ── Tab switching ──
 window.switchTab = function(tab) {
@@ -781,8 +1243,6 @@ document.getElementById('searchInput').addEventListener('input', function() {
   renderCurrentView();
 });
 
-// Initial render
-renderCatalogue();
 </script>
 </body>
 </html>
