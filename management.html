@@ -2593,9 +2593,13 @@
                   ${hasTds ? `<div class="rb-tds-current">📄 <a href="${esc(r.tds_url)}" target="_blank" class="rb-tds-link">View current TDS</a></div>` : '<div style="font-size:12px;color:var(--muted)">No TDS linked yet</div>'}
                   <div class="rb-field">
                     <label>TDS file name (in GitHub /tds/ folder)</label>
-                    <input type="text" id="rbtds-${g.id}" value="${esc(tdsFileName(r.tds_url))}" placeholder="e.g. SABIC_R50035E.pdf" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+                    <div style="display:flex;gap:6px;align-items:center">
+                      <input type="text" id="rbtds-${g.id}" value="${esc(tdsFileName(r.tds_url))}" placeholder="e.g. SABIC_R50035E.pdf" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
+                        style="flex:1;min-width:0${hasTds ? ';opacity:0.6' : ''}" ${hasTds ? 'readonly' : 'data-touched="1"'}>
+                      ${hasTds ? `<button type="button" class="rb-upload-btn" id="rbtdschange-${g.id}" onclick="rbTdsChange('${g.id}')">Change</button>` : ''}
+                    </div>
                   </div>
-                  <div style="font-size:11px;color:var(--muted);line-height:1.5">Upload the PDF to GitHub /tds/ first, then type its exact file name here (capitals matter) and tap Save. Clear the box and Save to remove the link.</div>
+                  <div style="font-size:11px;color:var(--muted);line-height:1.5">Upload the PDF to GitHub /tds/ first, then type its exact file name here (capitals matter; .pdf is added if you leave it off) and tap Save. To remove a TDS, tap Change, clear the box and Save.</div>
                 </div>
                 <button class="rb-grade-save-btn" onclick="rbSaveGrade('${g.id}')">Save</button>
               </div>
@@ -2639,17 +2643,33 @@
     const v = value.trim();
     if (!v) return '';
     if (/^https?:\/\//i.test(v)) return v;
-    const name = v.replace(/^.*\//, ''); // in case "tds/FILE.pdf" was typed
+    let name = v.replace(/^.*\//, ''); // in case "tds/FILE.pdf" was typed
+    if (!/\.pdf$/i.test(name)) name += '.pdf';
     return TDS_BASE + encodeURIComponent(name);
   }
 
+  // Unlocks the TDS box for a grade that already has a TDS
+  window.rbTdsChange = function(id) {
+    const input = document.getElementById(`rbtds-${id}`);
+    if (!input) return;
+    input.readOnly = false;
+    input.style.opacity = '1';
+    input.dataset.touched = '1';
+    input.focus();
+    input.select();
+    const btn = document.getElementById(`rbtdschange-${id}`);
+    if (btn) btn.style.display = 'none';
+  };
+
   window.rbSaveGrade = async function(id) {
     const notes = document.getElementById(`rbnotes-${id}`)?.value.trim() || '';
-    const tdsInput = document.getElementById(`rbtds-${id}`)?.value || '';
+    const tdsEl = document.getElementById(`rbtds-${id}`);
+    const tdsInput = tdsEl?.value || '';
     const existing = rbRatesMap[id] || {};
-    // If the box still shows the current file, keep the stored link exactly as it is
-    const unchanged = tdsInput.trim() === tdsFileName(existing.tds_url);
-    const tdsUrl = unchanged ? (existing.tds_url || '') : tdsUrlFromInput(tdsInput);
+    // Only rebuild the link if the box was unlocked (Change) or the grade had no TDS.
+    // Otherwise keep the stored link exactly as it is, wherever it points.
+    const touched = tdsEl?.dataset.touched === '1';
+    const tdsUrl = touched ? tdsUrlFromInput(tdsInput) : (existing.tds_url || '');
 
     if (tdsUrl && tdsUrl !== existing.tds_url) {
       if (!/\.pdf$/i.test(tdsUrl)) {
